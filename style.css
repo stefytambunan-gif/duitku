@@ -248,3 +248,21 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){body{background-attachment:scroll}}
+
+/* ---------- sisa budget ---------- */
+.small{font-size:12px;font-weight:600}
+.bud-total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(79,107,255,.09),rgba(18,197,178,.10));margin-bottom:14px}
+.bud-total small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.bud-total b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.pill{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.ok{background:var(--teal-bg);color:#0A9A8A} .pill.bad{background:var(--coral-bg);color:var(--coral)}
+.bud-list{display:flex;flex-direction:column;gap:15px}
+.bud__top{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px;gap:10px}
+.bud__sub{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:5px}
+.t-ok{color:#0A9A8A} .t-warn{color:#C47F00} .t-bad{color:var(--coral)}
+.f-ok{background:linear-gradient(90deg,#12C5B2,#4F6BFF)} .f-warn{background:linear-gradient(90deg,#FBBF24,#F59E0B)} .f-bad{background:linear-gradient(90deg,#F2557A,#B34BD6)}
+.cat small{font-size:10.5px;font-weight:700;color:var(--teal);line-height:1}
+.cat small.neg{color:var(--coral)}
+.hint{margin-top:10px;padding:10px 12px;border-radius:13px;background:var(--violet-bg);color:var(--g2);font-size:13px;font-weight:700}
+.hint.ok{background:var(--teal-bg);color:#0A9A8A} .hint.bad{background:var(--coral-bg);color:var(--coral)}
+.toast span{white-space:pre-line}

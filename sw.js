@@ -1,6 +1,6 @@
 /* Service worker Duitku — membuat aplikasi bisa dibuka cepat & tetap tampil saat offline.
    Data keuangan TIDAK disimpan di sini; permintaan ke Google Apps Script selalu lewat jaringan. */
-const VERSION = 'duitku-v1';
+const VERSION = 'duitku-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

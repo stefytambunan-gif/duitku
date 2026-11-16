@@ -164,6 +164,17 @@ function insights(list, r) {
   return { tot, cats, avg, el, len, delta, prevE: prevTot.e, big, proj: r.to > today() ? avg * len : null, count: ex.length };
 }
 
+/* ---------- sisa budget (dibaca dari tabel "cash SUMMARY actual" di sheet) ---------- */
+const sheetSum = (name) => { const sh = S.sheets.find((s) => s.name === name); return (sh && sh.sum) || []; };
+const budgetOf = (name, cat) => { const k = String(cat || '').trim().toLowerCase(); return sheetSum(name).find((x) => x.c.toLowerCase() === k) || null; };
+const isSavingName = (c) => S.cfg.savingLabels.some((x) => x.toLowerCase() === String(c).trim().toLowerCase());
+const curSheetName = () => { const sh = periodSheetFor(today()); return sh ? sh.name : null; };
+function budgetTone(b) {
+  if (b.left < 0) return 'bad';
+  const ratio = b.plan > 0 ? b.used / b.plan : (b.used > 0 ? 1 : 0);
+  return ratio >= 0.9 ? 'warn' : 'ok';
+}
+
 /* ============================== chart svg ============================== */
 function donutSVG(items, total) {
   const R = 42, C = 2 * Math.PI * R; let off = 0, seg = '';
@@ -225,6 +236,26 @@ function skeleton() {
   <div class="mini"><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div></div><div class="sk" style="height:220px"></div>`;
 }
 
+function budgetCard() {
+  const name = curSheetName();
+  const rows = name ? sheetSum(name).filter((x) => x.left !== null) : [];
+  if (!rows.length) return '';
+  const spend = rows.filter((x) => !isSavingName(x.c));
+  const totalLeft = spend.reduce((t, x) => t + x.left, 0);
+  const over = rows.filter((x) => x.left < 0).length;
+  const label = { ok: 'Aman', warn: 'Hampir habis', bad: 'Lewat budget' };
+  return `<div class="card"><h3>Sisa budget per kategori <span class="small muted">${esc(name)}</span></h3>
+  <div class="bud-total"><div><small>Total sisa untuk dipakai</small><b class="num ${totalLeft < 0 ? 'tone-up' : ''}">${rp(totalLeft)}</b></div>
+  <span class="pill ${over ? 'bad' : 'ok'}">${over ? over + ' kategori lewat' : 'Semua aman'}</span></div>
+  <div class="bud-list">${rows.map((b) => {
+    const tone = budgetTone(b), pct = b.plan > 0 ? Math.min(100, Math.max(2, (b.used / b.plan) * 100)) : (b.used > 0 ? 100 : 0);
+    const sv = isSavingName(b.c);
+    return `<div class="bud"><div class="bud__top"><span>${catIcon(b.c)} ${esc(b.c)}</span><b class="num t-${tone}">${b.left < 0 ? 'Lewat ' + rp(-b.left) : rp(b.left)}</b></div>
+    <div class="bar__track"><div class="bar__fill f-${tone}" style="width:${pct}%"></div></div>
+    <div class="bud__sub"><span class="num">${sv ? 'Terkumpul' : 'Terpakai'} ${rp(b.used)}${b.plan !== null ? ' dari ' + rp(b.plan) : ''}</span><span class="t-${tone}">${sv ? (b.left <= 0 ? 'Tercapai' : 'sisa target') : label[tone]}</span></div></div>`;
+  }).join('')}</div></div>`;
+}
+
 function renderHome() {
   const el = $('#v-home');
   if (!S.loaded) { el.innerHTML = skeleton(); return; }
@@ -233,6 +264,7 @@ function renderHome() {
   if (q.length) h += `<div class="banner">⏳ ${q.length} transaksi menunggu dikirim<button data-act="flush">Kirim sekarang</button></div>`;
   h += `<div class="hero"><p class="hero__lbl">Saldo bersih</p><p class="hero__val num ${t.bal < 0 ? 'neg' : ''}">${rp(t.bal)}</p>
   <div class="stats"><div class="stat"><small>Pemasukan</small><b class="num">${rp(t.i)}</b></div><div class="stat"><small>Pengeluaran</small><b class="num">${rp(t.e)}</b></div><div class="stat"><small>Tabungan</small><b class="num">${rp(t.s)}</b></div></div></div>`;
+  h += budgetCard();
   if (!all.length) {
     h += `<div class="card empty">${emptyArt()}<h3>Belum ada transaksi</h3><p>Catat transaksi pertamamu, hasilnya langsung masuk ke spreadsheet.</p><button class="btn-primary" data-act="add">Tambah transaksi</button></div>`;
     el.innerHTML = h; return;
@@ -361,7 +393,7 @@ function renderSettings() {
   <p class="muted" style="font-size:12.5px;margin-top:10px">Kategori dibaca langsung dari ringkasan di sheet bulan berjalan, jadi selalu sama dengan spreadsheetmu. Pemasukan ditulis dengan kategori “${esc(S.cfg.incomeLabel)}”.</p></div>
   <div class="card"><h3>Perangkat ini</h3><p class="muted" style="font-size:13.5px;margin-bottom:12px">Memutuskan koneksi menghapus alamat dan kunci dari HP ini. Data di spreadsheet tidak berubah.</p>
   <button class="btn-line" style="width:100%;color:var(--coral)" data-act="disconnect">Putuskan koneksi</button></div>
-  <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Duitku · v1.0</p>`;
+  <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Duitku · v1.1</p>`;
   el.innerHTML = h;
 }
 
@@ -445,8 +477,31 @@ function formCats() {
   const base = S.cats.length ? S.cats.map((c) => c.trim()).filter(Boolean) : S.allCats;
   return usageOrder([...new Set(base)].filter((c) => c.toLowerCase() !== incomeLabel()));
 }
+function targetSheetName() {
+  if (A.editing) return A.editing.s;
+  const m = $('#add-sheet').value; if (m) return m;
+  const sh = periodSheetFor($('#add-date').value || today()); return sh ? sh.name : null;
+}
 function renderFormCats() {
-  $('#add-cats').innerHTML = formCats().map((c) => `<button type="button" class="cat ${A.cat === c ? 'on' : ''}" data-act="cat" data-v="${esc(c)}"><i>${catIcon(c)}</i>${esc(c)}</button>`).join('');
+  const sn = targetSheetName();
+  $('#add-cats').innerHTML = formCats().map((c) => {
+    const b = sn ? budgetOf(sn, c) : null;
+    const small = b && b.left !== null ? `<small class="${b.left < 0 ? 'neg' : ''}">${b.left < 0 ? 'lewat ' + rpShort(-b.left) : 'sisa ' + rpShort(b.left)}</small>` : '';
+    return `<button type="button" class="cat ${A.cat === c ? 'on' : ''}" data-act="cat" data-v="${esc(c)}"><i>${catIcon(c)}</i>${esc(c)}${small}</button>`;
+  }).join('');
+}
+function updateHint() {
+  const h = $('#bud-hint');
+  if (A.type === 'income' || !A.cat) { h.hidden = true; return; }
+  const b = budgetOf(targetSheetName(), A.cat);
+  if (!b || b.left === null) { h.hidden = true; return; }
+  let left = b.left;
+  if (A.editing && A.editing.c.trim().toLowerCase() === A.cat.toLowerCase()) left += A.editing.a;
+  const amt = readAmt(), after = left - amt; h.hidden = false;
+  if (isSavingName(A.cat)) { h.className = 'hint'; h.textContent = `Sisa target ${A.cat}: ${rp(left)}`; }
+  else if (amt > 0 && after < 0) { h.className = 'hint bad'; h.textContent = `⚠ Melebihi sisa budget ${A.cat} sebesar ${rp(-after)} (sisa ${rp(left)})`; }
+  else if (amt > 0) { h.className = 'hint ok'; h.textContent = `Sisa ${A.cat} setelah ini: ${rp(after)}`; }
+  else { h.className = 'hint'; h.textContent = `Sisa budget ${A.cat}: ${rp(left)}`; }
 }
 function periodSheetFor(date) {
   const P = S.cfg.periodStartDay || 1; let [y, m, d] = date.split('-').map(Number);
@@ -467,6 +522,7 @@ function setType(t) {
   A.type = t;
   $$('#add-type button').forEach((b) => b.classList.toggle('on', b.dataset.type === t));
   $('#cat-wrap').hidden = t === 'income';
+  if (typeof updateHint === 'function') updateHint();
 }
 function showErr(id, msg) { const e = $('#' + id); e.hidden = !msg; e.textContent = msg || ''; }
 
@@ -481,7 +537,7 @@ function openAdd(tx) {
   } else {
     setType('expense'); $('#add-amount').value = ''; $('#add-date').value = today(); $('#add-note').value = '';
   }
-  markQuick(); renderFormCats(); renderDest();
+  markQuick(); renderDest(); renderFormCats(); updateHint();
   openSheet('sh-add');
   $('#add-amount').focus({ preventScroll: true });
 }
@@ -509,7 +565,8 @@ async function saveTx() {
       const o = A.editing;
       res = await api('update', { sheet: o.s, row: o.r, expect: { d: o.d, n: o.n, c: o.c, a: o.a }, new: payload });
       S.tx = S.tx.map((t) => (t.id === o.id ? res.tx : t));
-      toast(`Perubahan tersimpan ✓ (${res.sheet}, baris ${res.row})`, 'ok');
+      applySum(res);
+      toast(`Perubahan tersimpan ✓ (${res.sheet}, baris ${res.row})` + budgetNote(res), budgetTone2(res));
     } else {
       const reqId = uid(); payload.reqId = reqId; if (manual) payload.sheet = manual;
       try {
@@ -524,7 +581,8 @@ async function saveTx() {
         throw e;
       }
       S.tx = S.tx.filter((t) => t.id !== res.tx.id).concat(res.tx);
-      toast(`Tersimpan ✓ ke ${res.sheet}, baris ${res.row}`, 'ok');
+      applySum(res);
+      toast(`Tersimpan ✓ ke ${res.sheet}, baris ${res.row}` + budgetNote(res), budgetTone2(res));
     }
     LS.set(K.cache, { t: S.lastSync, data: { tx: S.tx, sheets: S.sheets, cats: S.cats, cfg: S.cfg } });
     refreshSheetCounts();
@@ -534,6 +592,13 @@ async function saveTx() {
     else toast(e.message, 'bad', e.code === 'STALE' ? { label: 'Muat ulang', fn: () => { closeSheet('sh-add'); refresh(); } } : null);
   } finally { A.saving = false; $('#add-save').disabled = false; $('#add-save .spin').hidden = true; }
 }
+function applySum(res) { if (res && res.sum) { const sh = S.sheets.find((s) => s.name === res.sheet); if (sh) sh.sum = res.sum; } }
+function budgetNote(res) {
+  if (!res.tx || kind(res.tx) !== 'ex' || isSavingName(res.tx.c)) return '';
+  const b = budgetOf(res.sheet, res.tx.c); if (!b || b.left === null) return '';
+  return b.left < 0 ? `\n⚠ ${res.tx.c.trim()} lewat budget ${rp(-b.left)}` : `\nSisa ${res.tx.c.trim()}: ${rp(b.left)}`;
+}
+function budgetTone2(res) { const b = res.tx && budgetOf(res.sheet, res.tx.c); return b && b.left !== null && b.left < 0 && kind(res.tx) === 'ex' ? 'bad' : 'ok'; }
 function refreshSheetCounts() { S.sheets.forEach((s) => { s.n = S.tx.filter((t) => t.s === s.name && !t.ro).length; }); }
 
 /* ============================== detail & hapus ============================== */
@@ -550,6 +615,7 @@ function openDetail(id) {
   <div class="kv"><span>Kategori</span><span>${catIcon(name)} ${esc(name)}</span></div>
   <div class="kv"><span>Tanggal</span><span>${esc(fmtD(t.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>
   <div class="kv"><span>Catatan</span><span>${esc(t.n || '—')}</span></div>
+  ${(() => { const b = !t.p && !t.ro && k !== 'in' ? budgetOf(t.s, t.c) : null; return b && b.left !== null ? `<div class="kv"><span>Sisa budget kategori</span><span class="${b.left < 0 ? 'tone-up' : 'tone-down'}">${b.left < 0 ? 'Lewat ' + rp(-b.left) : rp(b.left)}</span></div>` : ''; })()}
   <div class="kv"><span>Lokasi di sheet</span><span>${esc(t.s)}${t.r ? ' · baris ' + t.r : ''}</span></div>${acts}`;
   openSheet('sh-detail');
 }
@@ -558,8 +624,8 @@ async function deleteTx(id) {
   const yes = await confirmBox('Hapus transaksi ini?', `${rp(t.a)} · ${t.n || t.c}. Isi barisnya di ${t.s} akan dikosongkan; baris dan rumus lain tetap utuh.`);
   if (!yes) return;
   try {
-    await api('delete', { sheet: t.s, row: t.r, expect: { d: t.d, n: t.n, c: t.c, a: t.a } });
-    S.tx = S.tx.filter((x) => x.id !== id); refreshSheetCounts();
+    const delRes = await api('delete', { sheet: t.s, row: t.r, expect: { d: t.d, n: t.n, c: t.c, a: t.a } });
+    S.tx = S.tx.filter((x) => x.id !== id); applySum(delRes); refreshSheetCounts();
     LS.set(K.cache, { t: S.lastSync, data: { tx: S.tx, sheets: S.sheets, cats: S.cats, cfg: S.cfg } });
     closeSheet('sh-detail'); render(); toast('Transaksi dihapus ✓', 'ok');
   } catch (e) { toast(e.message, 'bad', e.code === 'STALE' ? { label: 'Muat ulang', fn: () => { closeSheet('sh-detail'); refresh(); } } : null); }
@@ -575,7 +641,7 @@ async function flushQueue() {
       const item = q[0];
       try {
         const res = await api('add', { ...item.payload, reqId: item.reqId });
-        S.tx = S.tx.filter((t) => t.id !== res.tx.id).concat(res.tx);
+        S.tx = S.tx.filter((t) => t.id !== res.tx.id).concat(res.tx); applySum(res);
         q = queue().filter((x) => x.reqId !== item.reqId); LS.set(K.queue, q);
         toast('Transaksi dari antrean terkirim ✓', 'ok'); refreshSheetCounts(); render();
       } catch (e) {
@@ -641,7 +707,7 @@ document.addEventListener('click', async (ev) => {
     case 'dropq': LS.set(K.queue, queue().filter((q) => 'q|' + q.reqId !== id)); closeSheet('sh-detail'); render(); toast('Dihapus dari antrean', 'ok'); break;
     case 'flush': flushQueue(); break;
     case 'more': S.hLimit += 50; renderHistoryList(); break;
-    case 'cat': A.cat = v; showErr('err-cat'); renderFormCats(); break;
+    case 'cat': A.cat = v; showErr('err-cat'); renderFormCats(); updateHint(); break;
     case 'refresh': refresh(); break;
     case 'test': try { const r = await api('ping'); toast(`Terhubung ke “${r.name}” · ${r.sheets} sheet bulanan`, 'ok'); } catch (e) { toast(e.message, 'bad'); } break;
     case 'disconnect': if (await confirmBox('Putuskan koneksi?', 'Alamat dan kunci akan dihapus dari HP ini. Data di spreadsheet tidak berubah.', 'Putuskan')) disconnect(); break;
@@ -650,18 +716,19 @@ document.addEventListener('click', async (ev) => {
 });
 document.addEventListener('input', (ev) => {
   const t = ev.target;
-  if (t.id === 'add-amount') { t.value = fmtAmt(t.value); showErr('err-amount'); }
+  if (t.id === 'add-amount') { t.value = fmtAmt(t.value); showErr('err-amount'); updateHint(); }
   else if (t.id === 'h-q') { S.f.q = t.value; S.hLimit = 50; renderHistoryList(); }
 });
 document.addEventListener('change', (ev) => {
   const t = ev.target;
-  if (t.id === 'add-date') { markQuick(); renderDest(); }
+  if (t.id === 'add-date') { markQuick(); renderDest(); renderFormCats(); updateHint(); }
+  else if (t.id === 'add-sheet') { renderFormCats(); updateHint(); }
   else if (t.id === 'h-cat') { S.f.cat = t.value; S.hLimit = 50; renderHistoryList(); }
   else if (t.id === 'h-from') { S.f.from = t.value; renderHistoryList(); }
   else if (t.id === 'h-to') { S.f.to = t.value; renderHistoryList(); }
 });
 $('#add-type').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setType(b.dataset.type); });
-$('.quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('#add-date').value = addDays(today(), Number(b.dataset.qd)); markQuick(); renderDest(); });
+$('.quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('#add-date').value = addDays(today(), Number(b.dataset.qd)); markQuick(); renderDest(); renderFormCats(); updateHint(); });
 $('#add-save').addEventListener('click', saveTx);
 $('#btn-refresh').addEventListener('click', () => refresh());
 $('#c-go').addEventListener('click', connect);

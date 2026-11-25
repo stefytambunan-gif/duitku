@@ -11,7 +11,7 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* penyimpanan penuh */ } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
 };
-const K = { conn: 'duitku.conn', cache: 'duitku.cache', queue: 'duitku.queue' };
+const K = { conn: 'duitku.conn', cache: 'duitku.cache', queue: 'duitku.queue', hide: 'duitku.hide' };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -21,8 +21,11 @@ const diffDays = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
 const fmtD = (s, o) => pd(s).toLocaleDateString('id-ID', o);
 const today = () => ymd(new Date());
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-const rp = (n) => (n < 0 ? '-' : '') + 'Rp\u00A0' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+const MASK = 'Rp\u00A0••••••';
+const rpv = (n) => (n < 0 ? '-' : '') + 'Rp\u00A0' + Math.abs(Math.round(n)).toLocaleString('id-ID'); // selalu terlihat
+const rp = (n) => (S.hide ? MASK : rpv(n)); // ikut disembunyikan saat ikon mata aktif
 const rpShort = (n) => {
+  if (S.hide) return '••';
   const a = Math.abs(n), s = n < 0 ? '-' : '';
   if (a >= 1e9) return s + (a / 1e9).toFixed(1).replace('.', ',').replace(',0', '') + 'M';
   if (a >= 1e6) return s + (a / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + 'jt';
@@ -40,7 +43,7 @@ const catIcon = (c) => { const l = String(c).toLowerCase(); for (const [re, e] o
 /* ============================== state ============================== */
 const S = {
   tx: [], sheets: [], cats: [], cfg: { incomeLabel: 'INCOME', savingLabels: ['SAVING', 'TABUNGAN'], periodStartDay: 13 },
-  loaded: false, syncing: false, lastSync: 0, offline: false,
+  loaded: false, syncing: false, lastSync: 0, offline: false, hide: !!LS.get(K.hide, false), detailId: null,
   tab: 'home', period: 'month', custom: null, trend: 'daily',
   f: { q: '', cat: '', from: '', to: '' }, hLimit: 50,
   allCats: []
@@ -212,6 +215,20 @@ function barsSVG(id, labels, series, opts = {}) {
 }
 
 /* ============================== views ============================== */
+/* ---------- ikon mata: sembunyikan / tampilkan semua nominal ---------- */
+const EYE_SVG = '<svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
+  '<svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const eyeLabel = () => (S.hide ? 'Tampilkan nominal' : 'Sembunyikan nominal');
+const eyeBtn = (extra) => `<button type="button" class="eye ${extra || ''} ${S.hide ? 'off' : ''}" aria-pressed="${S.hide}" aria-label="${eyeLabel()}">${EYE_SVG}</button>`;
+function updateEye() {
+  $$('.eye').forEach((b) => { b.classList.toggle('off', S.hide); b.setAttribute('aria-pressed', String(S.hide)); b.setAttribute('aria-label', eyeLabel()); });
+}
+function toggleHide() {
+  S.hide = !S.hide; LS.set(K.hide, S.hide); updateEye(); render();
+  if ($('#sh-add').classList.contains('open')) { renderFormCats(); updateHint(); }
+  if ($('#sh-detail').classList.contains('open') && S.detailId) openDetail(S.detailId);
+}
+
 const PERIODS = [['day', 'Hari ini'], ['week', 'Minggu ini'], ['month', 'Bulan ini'], ['custom', 'Kustom']];
 function periodChips() {
   return `<div class="chips" role="tablist">${PERIODS.map(([k, l]) => `<button class="chip ${S.period === k ? 'on' : ''}" data-act="period" data-v="${k}">${l}</button>`).join('')}</div>
@@ -262,7 +279,7 @@ function renderHome() {
   const all = allTx(), r = getRange(), list = inRange(all, r), ins = insights(list, r), t = ins.tot, q = queue();
   let h = periodChips();
   if (q.length) h += `<div class="banner">⏳ ${q.length} transaksi menunggu dikirim<button data-act="flush">Kirim sekarang</button></div>`;
-  h += `<div class="hero"><p class="hero__lbl">Saldo bersih</p><p class="hero__val num ${t.bal < 0 ? 'neg' : ''}">${rp(t.bal)}</p>
+  h += `<div class="hero"><div class="hero__row"><p class="hero__lbl">Saldo bersih</p>${eyeBtn('eye--hero')}</div><p class="hero__val num ${t.bal < 0 ? 'neg' : ''}">${rp(t.bal)}</p>
   <div class="stats"><div class="stat"><small>Pemasukan</small><b class="num">${rp(t.i)}</b></div><div class="stat"><small>Pengeluaran</small><b class="num">${rp(t.e)}</b></div><div class="stat"><small>Tabungan</small><b class="num">${rp(t.s)}</b></div></div></div>`;
   h += budgetCard();
   if (!all.length) {
@@ -393,7 +410,7 @@ function renderSettings() {
   <p class="muted" style="font-size:12.5px;margin-top:10px">Kategori dibaca langsung dari ringkasan di sheet bulan berjalan, jadi selalu sama dengan spreadsheetmu. Pemasukan ditulis dengan kategori “${esc(S.cfg.incomeLabel)}”.</p></div>
   <div class="card"><h3>Perangkat ini</h3><p class="muted" style="font-size:13.5px;margin-bottom:12px">Memutuskan koneksi menghapus alamat dan kunci dari HP ini. Data di spreadsheet tidak berubah.</p>
   <button class="btn-line" style="width:100%;color:var(--coral)" data-act="disconnect">Putuskan koneksi</button></div>
-  <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Duitku · v1.1</p>`;
+  <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Stefy\'s Money Tracker · v1.2</p>`;
   el.innerHTML = h;
 }
 
@@ -407,7 +424,6 @@ function setTab(t) {
   S.tab = t;
   $$('.view').forEach((v) => { v.hidden = v.id !== 'v-' + t; });
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  $('#page-title').textContent = TITLES[t];
   window.scrollTo({ top: 0 });
   render();
 }
@@ -604,6 +620,7 @@ function refreshSheetCounts() { S.sheets.forEach((s) => { s.n = S.tx.filter((t) 
 /* ============================== detail & hapus ============================== */
 function openDetail(id) {
   const t = allTx().find((x) => x.id === id); if (!t) return;
+  S.detailId = id;
   const k = kind(t), name = t.c.trim() || 'Lainnya';
   let acts = '';
   if (t.p) acts = `<div class="act" style="grid-template-columns:1fr"><button class="btn-danger" data-act="dropq" data-id="${esc(t.id)}">Hapus dari antrean</button></div>`;
@@ -621,7 +638,7 @@ function openDetail(id) {
 }
 async function deleteTx(id) {
   const t = S.tx.find((x) => x.id === id); if (!t) return;
-  const yes = await confirmBox('Hapus transaksi ini?', `${rp(t.a)} · ${t.n || t.c}. Isi barisnya di ${t.s} akan dikosongkan; baris dan rumus lain tetap utuh.`);
+  const yes = await confirmBox('Hapus transaksi ini?', `${rpv(t.a)} · ${t.n || t.c}. Isi barisnya di ${t.s} akan dikosongkan; baris dan rumus lain tetap utuh.`);
   if (!yes) return;
   try {
     const delRes = await api('delete', { sheet: t.s, row: t.r, expect: { d: t.d, n: t.n, c: t.c, a: t.a } });
@@ -677,6 +694,7 @@ async function disconnect() {
 
 /* ============================== events ============================== */
 document.addEventListener('click', async (ev) => {
+  if (ev.target.closest('.eye')) { toggleHide(); return; }
   const closeEl = ev.target.closest('[data-close]');
   if (closeEl) { const sh = closeEl.closest('.sheet'); if (sh) closeSheet(sh.id); return; }
   const tabEl = ev.target.closest('.tab'); if (tabEl) { setTab(tabEl.dataset.tab); return; }
@@ -747,6 +765,7 @@ function startApp() {
   $('#connect').hidden = true; $('#app').hidden = false;
   const cache = LS.get(K.cache);
   if (cache && cache.data) { applyData(cache.data); S.lastSync = cache.t || 0; }
+  updateEye();
   setTab(S.tab);
   refresh(true);
 }

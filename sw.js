@@ -1,4 +1,4 @@
-/* Service worker Duitku — memperbarui cache ke versi v5 agar tata letak iPhone 17 Pro langsung aktif. */
+/* Service worker Duitku — v5 (Galeri Album per Kategori & Filter Tanggal Beranda) */
 const VERSION = 'duitku-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

@@ -60,6 +60,7 @@
   <main id="main">
     <section id="v-home" class="view"></section>
     <section id="v-history" class="view" hidden></section>
+    <section id="v-gallery" class="view" hidden></section>
     <section id="v-analysis" class="view" hidden></section>
     <section id="v-settings" class="view" hidden></section>
   </main>
@@ -73,6 +74,9 @@
     </button>
     <div class="fab-slot"><button id="fab" class="fab" aria-label="Tambah transaksi">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="fab-label">Tambah</span></div>
+    <button class="tab" data-tab="gallery">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg><span>Galeri</span>
+    </button>
     <button class="tab" data-tab="analysis">
       <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Analisis</span>
     </button>
@@ -106,6 +110,25 @@
       <p id="err-cat" class="err" hidden></p>
       <p id="bud-hint" class="hint" hidden></p>
     </div>
+
+    <!-- ===== Upload Foto Purchase (Meal, Coffee, Shopping/Cash) ===== -->
+    <div id="photo-wrap" class="photo-box" hidden>
+      <div class="photo-box__head">
+        <p class="lbl" style="margin:0">Foto Purchase <span class="muted">(opsional)</span></p>
+        <button type="button" id="photo-clear" class="link" hidden>Hapus foto</button>
+      </div>
+      <input id="add-photo" type="file" accept="image/*" hidden>
+      <label for="add-photo" id="photo-drop" class="photo-drop">
+        <span class="photo-drop__ico">📸</span>
+        <span class="photo-drop__txt">Ambil foto atau pilih dari galeri</span>
+        <small class="muted">Otomatis tersimpan ke Google Drive</small>
+      </label>
+      <div id="photo-prev-wrap" class="photo-prev" hidden>
+        <img id="photo-prev" alt="Pratinjau purchase">
+        <label for="add-photo" class="photo-change">Ganti foto</label>
+      </div>
+    </div>
+
     <div class="row2">
       <label class="field field--sm"><span>Tanggal</span><input id="add-date" type="date"></label>
       <div class="quick">

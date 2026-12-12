@@ -1,191 +1,302 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stefy's Money Tracker</title>
-<meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Stefy's Money Tracker">
-<meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#7B5CFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Duitku" />
+  <title>Duitku — Catat &amp; Pantau Uangmu</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-<!-- ===== Layar sambung pertama kali ===== -->
-<section id="connect" class="connect" hidden>
-  <div class="connect__card glass">
-    <div class="logo">Rp</div>
-    <h1>Hubungkan ke spreadsheet</h1>
-    <p class="muted">Isi sekali saja. Data tersimpan hanya di HP ini.</p>
-    <label class="field">
-      <span>Alamat Web App</span>
-      <input id="c-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
-    </label>
-    <label class="field">
-      <span>Kunci akses</span>
-      <input id="c-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci dari Apps Script">
-    </label>
-    <p id="c-err" class="err" hidden></p>
-    <button id="c-go" class="btn-primary">Hubungkan</button>
-  </div>
-</section>
-
-<!-- ===== Aplikasi ===== -->
-<div id="app" hidden>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo logo--sm">Rp</div>
-      <div class="brand__t">
-        <h1 id="page-title">Stefy's Money Tracker</h1>
-        <p id="sync" class="sync">Memuat…</p>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button id="btn-eye" type="button" class="icon-btn icon-btn--top eye" aria-pressed="false" aria-label="Sembunyikan nominal"><svg class="ic-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
-      <button id="btn-refresh" type="button" class="icon-btn icon-btn--top" aria-label="Muat ulang data">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
-      </button>
-      <button id="btn-settings" type="button" class="icon-btn icon-btn--top" data-act="tab" data-v="settings" aria-label="Pengaturan & Akun">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9c.6.5 1.3.9 2 1.2l.4 2.6h4l.4-2.6c.7-.3 1.4-.7 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <main id="main">
-    <section id="v-home" class="view"></section>
-    <section id="v-history" class="view" hidden></section>
-    <section id="v-analysis" class="view" hidden></section>
-    <section id="v-gallery" class="view" hidden></section>
-    <section id="v-settings" class="view" hidden></section>
-  </main>
-
-  <nav class="tabbar glass" aria-label="Navigasi utama">
-    <button class="tab on" data-tab="home">
-      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Beranda</span>
-    </button>
-    <button class="tab" data-tab="history">
-      <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Riwayat</span>
-    </button>
-    <div class="fab-slot"><button id="fab" class="fab" aria-label="Tambah transaksi">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="fab-label">Tambah</span></div>
-    <button class="tab" data-tab="analysis">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Analisis</span>
-    </button>
-    <button class="tab" data-tab="gallery">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg><span>Galeri</span>
-    </button>
-  </nav>
-</div>
-
-<!-- ===== Sheet: tambah / ubah transaksi ===== -->
-<div id="sh-add" class="sheet" aria-hidden="true">
-  <div class="sheet__bg" data-close></div>
-  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="add-title">
-    <div class="grab"></div>
-    <div class="sheet__head">
-      <h2 id="add-title">Tambah transaksi</h2>
-      <button class="icon-btn" data-close aria-label="Tutup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-    <div class="seg" id="add-type" role="tablist">
-      <button class="on" data-type="expense">Pengeluaran</button>
-      <button data-type="income">Pemasukan</button>
-    </div>
-    <label class="amount">
-      <span class="amount__cur">Rp</span>
-      <input id="add-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Nominal">
-    </label>
-    <p id="err-amount" class="err" hidden></p>
-    <div id="cat-wrap">
-      <p class="lbl">Kategori</p>
-      <div id="add-cats" class="cats"></div>
-      <p id="err-cat" class="err" hidden></p>
-      <p id="bud-hint" class="hint" hidden></p>
-    </div>
-
-    <!-- ===== Upload Foto Purchase (Meal, Coffee, Shopping/Cash) ===== -->
-    <div id="photo-wrap" class="photo-box" hidden>
-      <div class="photo-box__head">
-        <p class="lbl" style="margin:0">Foto Purchase <span class="muted">(opsional)</span></p>
-        <button type="button" id="photo-clear" class="link" hidden>Hapus foto</button>
-      </div>
-      <input id="add-photo" type="file" accept="image/*" hidden>
-      <label for="add-photo" id="photo-drop" class="photo-drop">
-        <span class="photo-drop__ico">📸</span>
-        <span class="photo-drop__txt">Ambil foto atau pilih dari galeri</span>
-        <small class="muted">Otomatis tersimpan ke Google Drive</small>
+  <!-- LAYAR PENGATURAN AWAL -->
+  <section id="setupScreen" class="setup-screen" hidden>
+    <div class="setup-card">
+      <div class="brand-badge">Rp</div>
+      <h1>Hubungkan ke spreadsheet</h1>
+      <p class="muted">Isi sekali saja. Data tersimpan hanya di HP ini.</p>
+      <label class="field">
+        <span>Alamat Web App</span>
+        <input id="setupUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
       </label>
-      <div id="photo-prev-wrap" class="photo-prev" hidden>
-        <img id="photo-prev" alt="Pratinjau purchase">
-        <label for="add-photo" class="photo-change">Ganti foto</label>
+      <label class="field">
+        <span>Kunci akses</span>
+        <input id="setupKey" type="password" placeholder="Tempel APP_KEY dari Code.gs" autocomplete="off" />
+      </label>
+      <p id="setupErr" class="err-msg" hidden></p>
+      <button id="setupSave" class="btn primary full" type="button">Hubungkan</button>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appShell" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-dot">Rp</div>
+        <div>
+          <div class="app-title">Duitku</div>
+          <div id="syncSub" class="sync-sub">Siap</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btnRefresh" class="icon-btn" type="button" aria-label="Segarkan data" title="Segarkan">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button id="btnSettings" class="icon-btn" type="button" aria-label="Pengaturan" title="Pengaturan">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.15.2.04.4.06.6.06H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- FILTER PERIODE GLOBAL (BERANDA, ANALISA & GALERI MENGIKUTI INI) -->
+    <section class="period-bar">
+      <div class="period-pills" role="tablist">
+        <button class="pill active" data-mode="period" type="button">Periode ini</button>
+        <button class="pill" data-mode="today" type="button">Hari ini</button>
+        <button class="pill" data-mode="all" type="button">Semua</button>
+        <button class="pill" data-mode="custom" type="button">Custom</button>
+      </div>
+      <div id="periodSelectRow" class="period-row">
+        <select id="sheetSelect" class="select-chip" aria-label="Pilih periode"></select>
+        <span id="periodRangeHint" class="range-hint"></span>
+      </div>
+      <div id="customRangeRow" class="custom-row" hidden>
+        <input id="customFrom" type="date" aria-label="Dari tanggal" />
+        <span class="muted">s/d</span>
+        <input id="customTo" type="date" aria-label="Sampai tanggal" />
+      </div>
+    </section>
+
+    <!-- VIEW: BERANDA -->
+    <main id="viewHome" class="view">
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Sisa dana periode ini</div>
+            <div id="heroSisa" class="hero-val">Rp 0</div>
+          </div>
+          <span id="heroPct" class="badge-pct">0%</span>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-k">Pemasukan</span>
+            <strong id="heroIn" class="stat-v in">Rp 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Pengeluaran</span>
+            <strong id="heroOut" class="stat-v out">Rp 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Tabungan</span>
+            <strong id="heroSav" class="stat-v sav">Rp 0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Budget per kategori</h2>
+          <span id="budgetTotalHint" class="muted small"></span>
+        </div>
+        <div id="budgetList" class="budget-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Transaksi</h2>
+          <span id="txCountHint" class="muted small"></span>
+        </div>
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="Cari catatan atau kategori..." />
+          <select id="catFilter" class="select-chip small" aria-label="Filter kategori">
+            <option value="">Semua kategori</option>
+          </select>
+        </div>
+        <div id="txList" class="tx-list"></div>
+      </section>
+    </main>
+
+    <!-- VIEW: ANALISA -->
+    <main id="viewAnalysis" class="view" hidden>
+      <section class="card">
+        <div class="section-head">
+          <h2>Ringkasan periode</h2>
+          <span id="anaRangeLbl" class="muted small"></span>
+        </div>
+        <div id="anaSummary" class="ana-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Pengeluaran per kategori</h2>
+        </div>
+        <div class="donut-wrap">
+          <div id="donutChart" class="donut"></div>
+          <div id="donutLegend" class="legend"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Tren 6 periode terakhir</h2>
+        </div>
+        <div id="trendBars" class="trend-bars"></div>
+      </section>
+    </main>
+
+    <!-- VIEW: GALERI PURCHASE (MODEL ALBUM SEPERTI IOS PHOTOS) -->
+    <main id="viewGallery" class="view" hidden>
+      <section class="gallery-header">
+        <div class="gallery-title-row">
+          <button id="galBackBtn" class="gal-back-btn" type="button" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Album</span>
+          </button>
+          <div>
+            <h2 id="galHeading">Album Purchase</h2>
+            <div id="galSub" class="muted small">Mengikuti filter tanggal beranda</div>
+          </div>
+          <span id="galTotalBadge" class="gal-count-pill">0 foto</span>
+        </div>
+      </section>
+
+      <!-- LEVEL 1: GRID ALBUM PER KATEGORI -->
+      <div id="galAlbumsGrid" class="albums-grid"></div>
+
+      <!-- LEVEL 2: ISI FOTO DI DALAM KATEGORI TERPILIH -->
+      <div id="galPhotosGrid" class="photos-grid" hidden></div>
+    </main>
+
+    <!-- NAVIGASI BAWAH -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="home" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button id="fabAdd" class="fab" type="button" aria-label="Tambah transaksi">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="nav-item" data-view="analysis" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analisa</span>
+      </button>
+      <button class="nav-item" data-view="gallery" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>Galeri</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT TRANSAKSI -->
+  <div id="txModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle">Catat transaksi</h3>
+        <button id="modalClose" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="type-toggle">
+        <button id="typeExpense" class="t-btn active" type="button">Pengeluaran</button>
+        <button id="typeIncome" class="t-btn" type="button">Pemasukan</button>
+      </div>
+      <label class="field">
+        <span>Nominal (Rp)</span>
+        <input id="fAmount" type="text" inputmode="numeric" placeholder="0" autocomplete="off" />
+      </label>
+      <div id="catFieldWrap" class="field">
+        <span>Kategori</span>
+        <div id="catChips" class="cat-chips"></div>
+      </div>
+      <div class="two-col">
+        <label class="field">
+          <span>Tanggal</span>
+          <input id="fDate" type="date" />
+        </label>
+        <label class="field">
+          <span>Sheet periode</span>
+          <select id="fSheet"></select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Catatan</span>
+        <input id="fNote" type="text" placeholder="Contoh: Makan siang, Kopi, Token listrik" maxlength="120" />
+      </label>
+
+      <!-- UPLOAD FOTO PURCHASE -->
+      <div class="field">
+        <span>Foto bukti / barang (opsional)</span>
+        <div class="photo-picker">
+          <input id="fPhotoInput" type="file" accept="image/*" hidden />
+          <button id="fPhotoBtn" class="btn ghost small" type="button">📷 Pilih / Ambil Foto</button>
+          <button id="fPhotoRemove" class="btn danger-ghost small" type="button" hidden>Hapus foto</button>
+        </div>
+        <div id="fPhotoPreviewWrap" class="photo-preview-wrap" hidden>
+          <img id="fPhotoPreview" alt="Preview foto transaksi" />
+        </div>
+      </div>
+
+      <p id="modalErr" class="err-msg" hidden></p>
+      <div class="modal-actions">
+        <button id="btnDelete" class="btn danger" type="button" hidden>Hapus</button>
+        <button id="btnSave" class="btn primary" type="button">Simpan</button>
       </div>
     </div>
+  </div>
 
-    <div class="row2">
-      <label class="field field--sm"><span>Tanggal</span><input id="add-date" type="date"></label>
-      <div class="quick">
-        <button type="button" data-qd="0">Hari ini</button>
-        <button type="button" data-qd="-1">Kemarin</button>
+  <!-- MODAL LIGHTBOX FOTO -->
+  <div id="lightboxModal" class="modal-backdrop" hidden>
+    <div class="lightbox-card">
+      <div class="lightbox-top">
+        <span id="lbCat" class="lb-badge">Kategori</span>
+        <button id="lbClose" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="lightbox-img-box">
+        <img id="lbImg" alt="Foto transaksi" />
+      </div>
+      <div class="lightbox-info">
+        <div>
+          <strong id="lbNote">Catatan</strong>
+          <div id="lbDate" class="muted small">Tanggal</div>
+        </div>
+        <div class="lightbox-right">
+          <strong id="lbAmount" class="lb-amt">Rp 0</strong>
+          <a id="lbDriveLink" href="#" target="_blank" rel="noopener" class="small-link">Buka di Drive ↗</a>
+        </div>
       </div>
     </div>
-    <label class="field field--sm"><span>Catatan (opsional)</span><input id="add-note" type="text" maxlength="120" autocomplete="off" placeholder="mis. makan siang"></label>
-    <div class="dest">
-      <span class="dest__t">Masuk ke</span>
-      <select id="add-sheet" aria-label="Sheet tujuan"></select>
-    </div>
-    <p id="dest-warn" class="err" hidden></p>
-    <button id="add-save" class="btn-primary"><span class="btn-txt">Simpan</span><span class="spin" hidden></span></button>
   </div>
-</div>
 
-<!-- ===== Sheet: detail transaksi ===== -->
-<div id="sh-detail" class="sheet" aria-hidden="true">
-  <div class="sheet__bg" data-close></div>
-  <div class="sheet__panel" role="dialog" aria-modal="true">
-    <div class="grab"></div>
-    <div id="detail-body"></div>
-  </div>
-</div>
-
-<!-- ===== Sheet: periode kustom ===== -->
-<div id="sh-custom" class="sheet" aria-hidden="true">
-  <div class="sheet__bg" data-close></div>
-  <div class="sheet__panel" role="dialog" aria-modal="true">
-    <div class="grab"></div>
-    <div class="sheet__head"><h2>Periode kustom</h2>
-      <button class="icon-btn" data-close aria-label="Tutup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="row2">
-      <label class="field field--sm"><span>Dari</span><input id="cu-from" type="date"></label>
-      <label class="field field--sm"><span>Sampai</span><input id="cu-to" type="date"></label>
-    </div>
-    <p id="cu-err" class="err" hidden></p>
-    <button id="cu-go" class="btn-primary"><span class="btn-txt">Terapkan</span></button>
-  </div>
-</div>
-
-<!-- ===== Dialog konfirmasi ===== -->
-<div id="dlg" class="dlg" aria-hidden="true">
-  <div class="dlg__bg"></div>
-  <div class="dlg__box" role="alertdialog" aria-modal="true">
-    <h3 id="dlg-t"></h3>
-    <p id="dlg-m" class="muted"></p>
-    <div class="dlg__act">
-      <button id="dlg-no" class="btn-ghost">Batal</button>
-      <button id="dlg-yes" class="btn-danger">Hapus</button>
+  <!-- MODAL PENGATURAN -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Pengaturan koneksi</h3>
+        <button id="setClose" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <label class="field">
+        <span>Alamat Web App</span>
+        <input id="setUrl" type="url" inputmode="url" />
+      </label>
+      <label class="field">
+        <span>Kunci akses</span>
+        <input id="setKey" type="password" />
+      </label>
+      <p id="setInfo" class="muted small"></p>
+      <div class="modal-actions">
+        <button id="setReset" class="btn danger" type="button">Putus koneksi</button>
+        <button id="setSave" class="btn primary" type="button">Simpan</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<script src="app.js"></script>
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
 </body>
 </html>

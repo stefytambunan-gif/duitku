@@ -254,8 +254,8 @@ function barsSVG(id, labels, series, opts = {}) {
 }
 
 /* ============================== views ============================== */
-const EYE_SVG = '<svg class="ic-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
-  '<svg class="ic-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const EYE_SVG = '<svg class="ic-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
+  '<svg class="ic-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 const eyeLabel = () => (S.hide ? 'Tampilkan nominal' : 'Sembunyikan nominal');
 const eyeBtn = (extra) => `<button type="button" class="eye ${extra || ''} ${S.hide ? 'off' : ''}" aria-pressed="${S.hide}" aria-label="${eyeLabel()}">${EYE_SVG}</button>`;
 function updateEye() {
@@ -392,7 +392,6 @@ function renderGallery() {
     return;
   }
 
-  // Kelompokkan langsung berdasarkan jenis/kategori purchase
   const groupMap = new Map();
   for (const t of photos) {
     const key = t.c.trim() || 'Lainnya';
@@ -497,19 +496,21 @@ function renderSettings() {
   <p class="muted" style="font-size:12.5px;margin-top:10px">Kategori dibaca langsung dari ringkasan di sheet bulan berjalan. Foto purchase otomatis aktif untuk kategori Meal, Coffee, dan Shopping/Cash.</p></div>
   <div class="card"><h3>Perangkat ini</h3><p class="muted" style="font-size:13.5px;margin-bottom:12px">Memutuskan koneksi menghapus alamat dan kunci dari HP ini. Data di spreadsheet tidak berubah.</p>
   <button class="btn-line" style="width:100%;color:var(--coral)" data-act="disconnect">Putuskan koneksi</button></div>
-  <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Stefy\'s Money Tracker · v1.3</p>`;
+  <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">Stefy\'s Money Tracker · v1.4</p>`;
   el.innerHTML = h;
 }
 
 function render() {
   computeCats();
-  const fn = { home: renderHome, history: renderHistory, gallery: renderGallery, analysis: renderAnalysis, settings: renderSettings }[S.tab];
+  const fn = { home: renderHome, history: renderHistory, analysis: renderAnalysis, gallery: renderGallery, settings: renderSettings }[S.tab];
   if (fn) fn();
 }
 function setTab(t) {
   S.tab = t;
   $$('.view').forEach((v) => { v.hidden = v.id !== 'v-' + t; });
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  const btnSet = $('#btn-settings');
+  if (btnSet) btnSet.classList.toggle('on', t === 'settings');
   window.scrollTo({ top: 0 });
   render();
 }

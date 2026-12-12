@@ -1,5 +1,5 @@
-/* Service worker Duitku — memperbarui cache ke versi v4 agar menu Galeri & Foto Purchase langsung aktif. */
-const VERSION = 'duitku-v4';
+/* Service worker Duitku — memperbarui cache ke versi v5 agar tata letak iPhone 17 Pro langsung aktif. */
+const VERSION = 'duitku-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

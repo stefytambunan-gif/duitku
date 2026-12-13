@@ -796,19 +796,19 @@
     <div class="time-filter-bar" id="timeFilterBar">
       <button type="button" class="tf-btn" data-mode="daily">Harian</button>
       <button type="button" class="tf-btn" data-mode="weekly">Mingguan</button>
-      <button type="button" class="tf-btn active" data-mode="monthly">Bulanan</button>
-      <button type="button" class="tf-btn" data-mode="custom">Custom</button>
+      <button type="button" class="tf-btn" data-mode="monthly">Bulanan</button>
+      <button type="button" class="tf-btn active" data-mode="custom">Custom</button>
     </div>
 
     <!-- NAVIGATOR TANGGAL -->
-    <div class="date-subbar" id="dateSubbar">
+    <div class="date-subbar" id="dateSubbar" style="display:none;">
       <button type="button" class="nav-arrow" id="btnPrevRange">‹</button>
       <span id="rangeLabel">-</span>
       <button type="button" class="nav-arrow" id="btnNextRange">›</button>
     </div>
 
-    <!-- INPUT RENTANG TANGGAL -->
-    <div class="custom-date-box" id="customDateBox">
+    <!-- INPUT RENTANG TANGGAL (DEFAULT MULAI TGL 15 TIAP BULAN) -->
+    <div class="custom-date-box open" id="customDateBox">
       <input type="date" class="custom-date-input" id="customStart" />
       <span class="custom-date-sep">s/d</span>
       <input type="date" class="custom-date-input" id="customEnd" />
@@ -1009,7 +1009,7 @@
     sheets: [],
     cats: [...DEFAULT_CATEGORIES],
     cfg: { incomeLabel: 'INCOME', savingLabels: ['SAVING', 'TABUNGAN'], periodStartDay: 13 },
-    filterMode: 'monthly',
+    filterMode: 'custom',
     cursorDate: new Date(),
     customStart: '',
     customEnd: '',
@@ -1043,6 +1043,20 @@
     return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
 
+  /* Rentang default Custom: selalu mulai tanggal 15 tiap bulan (tgl 15 bulan berjalan s/d tgl 14 bulan berikutnya) */
+  function getDefaultCustomRange(refDate = new Date()) {
+    const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 12, 0, 0);
+    let y = d.getFullYear();
+    let m = d.getMonth();
+    if (d.getDate() < 15) {
+      m -= 1;
+      if (m < 0) { m = 11; y -= 1; }
+    }
+    const startDt = new Date(y, m, 15, 12, 0, 0);
+    const endDt = new Date(y, m + 1, 14, 12, 0, 0);
+    return { start: toYmd(startDt), end: toYmd(endDt) };
+  }
+
   function getActiveDateRange() {
     const cur = new Date(state.cursorDate.getFullYear(), state.cursorDate.getMonth(), state.cursorDate.getDate(), 12, 0, 0);
     if (state.filterMode === 'daily') {
@@ -1063,8 +1077,9 @@
       };
     }
     if (state.filterMode === 'custom') {
-      const s = state.customStart || toYmd(cur);
-      const e = state.customEnd || s;
+      const def = getDefaultCustomRange(cur);
+      const s = state.customStart || def.start;
+      const e = state.customEnd || def.end;
       return {
         start: s <= e ? s : e,
         end: s <= e ? e : s,
@@ -1160,11 +1175,20 @@
       if (data.cats && data.cats.length) state.cats = data.cats.map(c => c.trim());
       if (data.cfg) state.cfg = data.cfg;
 
-      if (!state._initialized && state.tx.length) {
+      if (!state._initialized) {
         state._initialized = true;
-        const latestTx = [...state.tx].sort((a, b) => (a.d < b.d ? 1 : -1))[0];
-        if (latestTx && latestTx.d) {
-          state.cursorDate = parseYmd(latestTx.d);
+        let ref = new Date();
+        if (state.tx.length) {
+          const latestTx = [...state.tx].sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+          if (latestTx && latestTx.d) {
+            ref = parseYmd(latestTx.d);
+            state.cursorDate = ref;
+          }
+        }
+        if (!state._customTouched) {
+          const def = getDefaultCustomRange(ref);
+          state.customStart = def.start;
+          state.customEnd = def.end;
         }
       }
 
@@ -1204,8 +1228,11 @@
     document.getElementById('rangeLabel').textContent = range.label;
 
     if (isCustom) {
-      if (!state.customStart) state.customStart = range.start;
-      if (!state.customEnd) state.customEnd = range.end;
+      if (!state.customStart || !state.customEnd) {
+        const def = getDefaultCustomRange(state.cursorDate);
+        if (!state.customStart) state.customStart = def.start;
+        if (!state.customEnd) state.customEnd = def.end;
+      }
       document.getElementById('customStart').value = state.customStart;
       document.getElementById('customEnd').value = state.customEnd;
     }
@@ -1352,7 +1379,6 @@
       return;
     }
 
-    // Kelompokkan foto berdasarkan kategori
     const groupMap = new Map();
     photos.forEach(t => {
       const catLabel = String(t.c || 'Lainnya').trim();
@@ -1369,7 +1395,6 @@
     grid.className = 'gal-grid';
 
     groupMap.forEach(group => {
-      // Urutkan transaksi terbaru di urutan pertama sebagai foto cover/logo grid
       group.items.sort((a, b) => (a.d < b.d ? 1 : -1));
       const coverTx = group.items[0];
       const st = getCatStyle(group.category);
@@ -1553,9 +1578,9 @@
     btn.onclick = () => {
       state.filterMode = btn.dataset.mode;
       if (state.filterMode === 'custom' && (!state.customStart || !state.customEnd)) {
-        const range = getActiveDateRange();
-        state.customStart = range.start;
-        state.customEnd = range.end;
+        const def = getDefaultCustomRange(state.cursorDate);
+        state.customStart = def.start;
+        state.customEnd = def.end;
       }
       renderAll();
     };
@@ -1563,8 +1588,8 @@
 
   document.getElementById('btnPrevRange').onclick = () => shiftCursor(-1);
   document.getElementById('btnNextRange').onclick = () => shiftCursor(1);
-  document.getElementById('customStart').onchange = (e) => { state.customStart = e.target.value; renderAll(); };
-  document.getElementById('customEnd').onchange = (e) => { state.customEnd = e.target.value; renderAll(); };
+  document.getElementById('customStart').onchange = (e) => { state._customTouched = true; state.customStart = e.target.value; renderAll(); };
+  document.getElementById('customEnd').onchange = (e) => { state._customTouched = true; state.customEnd = e.target.value; renderAll(); };
 
   document.getElementById('btnAdd').onclick = () => openTxModal(null);
   document.getElementById('closeTxModal').onclick = () => document.getElementById('txModal').classList.remove('open');
@@ -1722,6 +1747,10 @@
   };
 
   /* ==================== INIT ==================== */
+  const initDef = getDefaultCustomRange(state.cursorDate);
+  state.customStart = initDef.start;
+  state.customEnd = initDef.end;
+
   if (state.url && state.key) {
     loadData(false);
   } else {

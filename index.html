@@ -890,9 +890,156 @@
     .warn-card.amber .warn-btn-confirm:active { background: #b45309; }
     .warn-card.red .warn-btn-confirm { background: #dc2626; }
     .warn-card.red .warn-btn-confirm:active { background: #b91c1c; }
+
+    /* ==================== PIN LOCK OVERLAY ==================== */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, #5b3df5 0%, #4328c9 55%, #2f1a9e 100%);
+      color: #fff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lock-screen.unlocked { display: none; }
+    .lock-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+    }
+    .lock-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      text-align: center;
+    }
+    .lock-sub {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-top: 6px;
+      text-align: center;
+      max-width: 280px;
+      line-height: 1.4;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 16px;
+      margin: 26px 0 12px;
+    }
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.65);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: #fff;
+      border-color: #fff;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(255,255,255,0.55);
+    }
+    .pin-dots.shake {
+      animation: pinShake 0.36s ease;
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .lock-err {
+      height: 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fecaca;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 14px 18px;
+      justify-content: center;
+    }
+    .key-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, transform 0.1s;
+    }
+    .key-btn:active {
+      background: rgba(255,255,255,0.32);
+      transform: scale(0.93);
+    }
+    .key-btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .key-btn.ghost:active {
+      background: rgba(255,255,255,0.14);
+    }
+
   </style>
 </head>
 <body>
+
+  <!-- PIN LOCK SCREEN (4 ANGKA) -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-badge" id="lockIcon">🔒</div>
+    <div class="lock-title" id="lockTitle">Masukkan PIN Duitku</div>
+    <div class="lock-sub" id="lockSub">Masukkan 4 digit PIN untuk mengakses catatan keuanganmu</div>
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div class="lock-err" id="lockErr"></div>
+    <div class="keypad" id="lockKeypad">
+      <button type="button" class="key-btn" data-num="1">1</button>
+      <button type="button" class="key-btn" data-num="2">2</button>
+      <button type="button" class="key-btn" data-num="3">3</button>
+      <button type="button" class="key-btn" data-num="4">4</button>
+      <button type="button" class="key-btn" data-num="5">5</button>
+      <button type="button" class="key-btn" data-num="6">6</button>
+      <button type="button" class="key-btn" data-num="7">7</button>
+      <button type="button" class="key-btn" data-num="8">8</button>
+      <button type="button" class="key-btn" data-num="9">9</button>
+      <button type="button" class="key-btn ghost" id="btnPinReset" title="Reset PIN">Lupa?</button>
+      <button type="button" class="key-btn" data-num="0">0</button>
+      <button type="button" class="key-btn ghost" id="btnPinDel" title="Hapus">⌫</button>
+    </div>
+  </div>
+
 
   <!-- TOPBAR -->
   <div class="topbar">
@@ -902,8 +1049,9 @@
         <small id="subTitle">STEFY's TRACKER 2026</small>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="btnLockNow" title="Kunci Aplikasi">🔒</button>
         <button class="icon-btn" id="btnRefresh" title="Muat Ulang">🔄</button>
-        <button class="icon-btn" id="btnSettings" title="Pengaturan API">⚙️</button>
+        <button class="icon-btn" id="btnSettings" title="Pengaturan API & PIN">⚙️</button>
       </div>
     </div>
 
@@ -1107,6 +1255,10 @@
       <div class="field">
         <label>APP_KEY (Kunci Akses)</label>
         <input type="password" class="input" id="cfgKey" placeholder="Masukkan APP_KEY dari Code.gs" />
+      </div>
+      <div class="field">
+        <label>PIN Kunci Aplikasi (4 Angka)</label>
+        <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" class="input" id="cfgPin" placeholder="4 digit angka (kosongkan jika tidak diubah)" />
       </div>
       <button type="button" class="btn-primary" id="btnSaveCfg">Simpan & Hubungkan</button>
     </div>
@@ -2009,18 +2161,179 @@
   document.getElementById('catFilter').onchange = renderTxList;
   document.getElementById('btnRefresh').onclick = () => loadData(true);
 
+
+  /* ==================== 4-DIGIT PIN LOCK SYSTEM ==================== */
+  const pinState = {
+    savedPin: localStorage.getItem('duitku_pin') || '',
+    buffer: '',
+    setupFirstPin: '' // digunakan saat buat PIN baru (2x konfirmasi)
+  };
+
+  function updatePinDots() {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    dots.forEach((d, idx) => {
+      d.classList.toggle('filled', idx < pinState.buffer.length);
+    });
+  }
+
+  function showLockScreen() {
+    pinState.buffer = '';
+    pinState.setupFirstPin = '';
+    document.getElementById('lockErr').textContent = '';
+    updatePinDots();
+
+    if (!pinState.savedPin) {
+      document.getElementById('lockIcon').textContent = '🛡️';
+      document.getElementById('lockTitle').textContent = 'Buat PIN Keamanan';
+      document.getElementById('lockSub').textContent = 'Buat 4 angka PIN untuk mengunci akses aplikasi Duitku';
+      document.getElementById('btnPinReset').style.visibility = 'hidden';
+    } else {
+      document.getElementById('lockIcon').textContent = '🔒';
+      document.getElementById('lockTitle').textContent = 'Masukkan PIN Duitku';
+      document.getElementById('lockSub').textContent = 'Masukkan 4 digit PIN untuk mengakses catatan keuanganmu';
+      document.getElementById('btnPinReset').style.visibility = 'visible';
+    }
+    document.getElementById('lockScreen').classList.remove('unlocked');
+  }
+
+  function unlockApp() {
+    pinState.buffer = '';
+    pinState.setupFirstPin = '';
+    updatePinDots();
+    document.getElementById('lockScreen').classList.add('unlocked');
+    if (state.url && state.key) {
+      loadData(false);
+    } else {
+      renderAll();
+      openCfgModal();
+    }
+  }
+
+  function handlePinDigit(num) {
+    if (pinState.buffer.length >= 4) return;
+    pinState.buffer += String(num);
+    document.getElementById('lockErr').textContent = '';
+    updatePinDots();
+
+    if (pinState.buffer.length === 4) {
+      setTimeout(() => {
+        // Mode 1: Belum punya PIN -> buat PIN baru (2 tahap konfirmasi)
+        if (!pinState.savedPin) {
+          if (!pinState.setupFirstPin) {
+            pinState.setupFirstPin = pinState.buffer;
+            pinState.buffer = '';
+            updatePinDots();
+            document.getElementById('lockTitle').textContent = 'Konfirmasi PIN Baru';
+            document.getElementById('lockSub').textContent = 'Masukkan ulang 4 angka PIN yang sama';
+          } else {
+            if (pinState.buffer === pinState.setupFirstPin) {
+              pinState.savedPin = pinState.buffer;
+              localStorage.setItem('duitku_pin', pinState.savedPin);
+              toast('PIN 4 angka berhasil dibuat');
+              unlockApp();
+            } else {
+              const dotsEl = document.getElementById('pinDots');
+              dotsEl.classList.remove('shake');
+              void dotsEl.offsetWidth;
+              dotsEl.classList.add('shake');
+              document.getElementById('lockErr').textContent = 'PIN tidak cocok, ulangi dari awal';
+              pinState.setupFirstPin = '';
+              pinState.buffer = '';
+              updatePinDots();
+              document.getElementById('lockTitle').textContent = 'Buat PIN Keamanan';
+              document.getElementById('lockSub').textContent = 'Buat 4 angka PIN untuk mengunci akses aplikasi Duitku';
+            }
+          }
+          return;
+        }
+
+        // Mode 2: Verifikasi PIN yang sudah tersimpan
+        if (pinState.buffer === pinState.savedPin) {
+          unlockApp();
+        } else {
+          const dotsEl = document.getElementById('pinDots');
+          dotsEl.classList.remove('shake');
+          void dotsEl.offsetWidth;
+          dotsEl.classList.add('shake');
+          document.getElementById('lockErr').textContent = 'PIN salah, coba lagi';
+          pinState.buffer = '';
+          updatePinDots();
+        }
+      }, 110);
+    }
+  }
+
+  document.querySelectorAll('#lockKeypad .key-btn[data-num]').forEach(btn => {
+    btn.onclick = () => handlePinDigit(btn.dataset.num);
+  });
+
+  document.getElementById('btnPinDel').onclick = () => {
+    if (pinState.buffer.length > 0) {
+      pinState.buffer = pinState.buffer.slice(0, -1);
+      updatePinDots();
+    }
+  };
+
+  document.getElementById('btnPinReset').onclick = () => {
+    const savedKey = localStorage.getItem('duitku_key') || '';
+    if (!savedKey) {
+      if (confirm('Reset PIN dan buat PIN 4 angka baru?')) {
+        localStorage.removeItem('duitku_pin');
+        pinState.savedPin = '';
+        showLockScreen();
+      }
+      return;
+    }
+    const inputKey = prompt('Untuk reset PIN, masukkan APP_KEY kamu:');
+    if (inputKey === null) return;
+    if (inputKey.trim() === savedKey) {
+      localStorage.removeItem('duitku_pin');
+      pinState.savedPin = '';
+      showLockScreen();
+    } else {
+      document.getElementById('lockErr').textContent = 'APP_KEY salah, gagal reset PIN';
+    }
+  };
+
+  document.getElementById('btnLockNow').onclick = () => {
+    showLockScreen();
+  };
+
+  // Otomatis kunci kembali saat aplikasi di-minimize / pindah tab > 60 detik
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hiddenAt = Date.now();
+    } else if (hiddenAt && (Date.now() - hiddenAt > 60000) && pinState.savedPin) {
+      showLockScreen();
+    }
+  });
+
   function openCfgModal() {
     document.getElementById('cfgUrl').value = state.url;
     document.getElementById('cfgKey').value = state.key;
+    document.getElementById('cfgPin').value = '';
     document.getElementById('cfgModal').classList.add('open');
   }
   document.getElementById('btnSettings').onclick = openCfgModal;
   document.getElementById('closeCfgModal').onclick = () => document.getElementById('cfgModal').classList.remove('open');
+  document.getElementById('cfgPin').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+  });
   document.getElementById('btnSaveCfg').onclick = () => {
+    const newPin = document.getElementById('cfgPin').value.trim();
+    if (newPin && !/^\d{4}$/.test(newPin)) {
+      return toast('PIN harus tepat 4 angka.');
+    }
     state.url = document.getElementById('cfgUrl').value.trim();
     state.key = document.getElementById('cfgKey').value.trim();
     localStorage.setItem('duitku_url', state.url);
     localStorage.setItem('duitku_key', state.key);
+    if (newPin) {
+      pinState.savedPin = newPin;
+      localStorage.setItem('duitku_pin', newPin);
+      toast('Pengaturan & PIN 4 angka diperbarui');
+    }
     document.getElementById('cfgModal').classList.remove('open');
     loadData(true);
   };
@@ -2030,12 +2343,8 @@
   state.customStart = initDef.start;
   state.customEnd = initDef.end;
 
-  if (state.url && state.key) {
-    loadData(false);
-  } else {
-    renderAll();
-    openCfgModal();
-  }
+  renderAll();
+  showLockScreen();
 </script>
 </body>
 </html>

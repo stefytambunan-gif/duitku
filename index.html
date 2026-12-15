@@ -1008,6 +1008,54 @@
       background: rgba(255,255,255,0.14);
     }
 
+
+    /* SISA DANA TERKINI CARD */
+    .rem-fund-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(24,26,37,0.04);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .rem-fund-card .rem-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .rem-fund-card .rem-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    /* Amber warning (< 10% pemasukan awal) - hanya warna tanpa tulisan tambahan */
+    .rem-fund-card.warn-amber {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+    .rem-fund-card.warn-amber .rem-lbl {
+      color: #b45309;
+    }
+    .rem-fund-card.warn-amber .rem-val {
+      color: #d97706;
+    }
+    /* Red warning (< 5% pemasukan awal) - hanya warna tanpa tulisan tambahan */
+    .rem-fund-card.warn-red {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+    .rem-fund-card.warn-red .rem-lbl {
+      color: #b91c1c;
+    }
+    .rem-fund-card.warn-red .rem-val {
+      color: #dc2626;
+    }
+
   </style>
 </head>
 <body>
@@ -1093,6 +1141,11 @@
         <div class="lbl">Tabungan</div>
         <div class="val sav" id="sumSav">Rp 0</div>
       </div>
+    </div>
+
+    <div class="rem-fund-card" id="remFundCard">
+      <span class="rem-lbl">Sisa Dana Terkini</span>
+      <span class="rem-val" id="sumRem">Rp 0</span>
     </div>
 
     <!-- TAB: TRANSAKSI -->
@@ -1587,6 +1640,19 @@
     document.getElementById('sumInc').textContent = rp(inc);
     document.getElementById('sumExp').textContent = rp(exp);
     document.getElementById('sumSav').textContent = rp(sav);
+
+    const rem = inc - exp - sav;
+    const remCard = document.getElementById('remFundCard');
+    const remEl = document.getElementById('sumRem');
+    remEl.textContent = rp(rem);
+    remCard.classList.remove('warn-amber', 'warn-red');
+    if (inc > 0) {
+      if (rem < inc * 0.05) {
+        remCard.classList.add('warn-red');
+      } else if (rem < inc * 0.10) {
+        remCard.classList.add('warn-amber');
+      }
+    }
   }
 
   function renderCatFilter() {

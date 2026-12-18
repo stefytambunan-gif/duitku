@@ -1937,7 +1937,7 @@
       document.getElementById('fNote').value = tx.n || '';
       document.getElementById('fDate').value = tx.d || toYmd(new Date());
       selSheet.value = tx.s || (state.sheets[0] ? state.sheets[0].name : '');
-      if (!isInc) state.selectedCat = tx.c || state.cats[0];
+      state.selectedCat = tx.c || state.cats[0];
 
       if (tx.doc) {
         document.getElementById('existingDocWrap').style.display = 'block';
@@ -1965,7 +1965,7 @@
     state.formType = type;
     document.getElementById('typeExp').classList.toggle('active', type === 'expense');
     document.getElementById('typeInc').classList.toggle('active', type === 'income');
-    document.getElementById('catField').style.display = type === 'expense' ? 'block' : 'none';
+    document.getElementById('catField').style.display = 'block';
   }
 
   function escapeHtml(s) {
@@ -2135,7 +2135,7 @@
 
     if (!amt || amt <= 0) return toast('Masukkan nominal yang valid.');
     if (!date) return toast('Pilih tanggal transaksi.');
-    if (state.formType === 'expense' && !state.selectedCat) return toast('Pilih kategori.');
+    if (!state.selectedCat) return toast('Pilih kategori.');
 
     // Cek warning sisa budget (<10% amber, <5% red; dikecualikan untuk RELIGION)
     const warnInfo = evaluateBudgetWarning(state.selectedCat, sheet, amt);

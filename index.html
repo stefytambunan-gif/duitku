@@ -248,6 +248,26 @@
     .tx-item:last-child { border-bottom: none; }
     .tx-item:active { background: #f8f9fd; }
 
+    /* DATE GROUP HEADER */
+    .tx-date-header {
+      background: #f3f4fa;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      letter-spacing: 0.2px;
+    }
+    .tx-date-header:not(:first-child) {
+      border-top: 1px solid var(--border);
+    }
+
     .tx-ico {
       width: 44px;
       height: 44px;
@@ -1575,15 +1595,11 @@
       const isCellIncome = String(t.id || '').startsWith('cell|');
       const isIncomeCat = String(t.c || '').trim().toUpperCase() === incLabel;
 
-      // Sel "Monthly Income" HANYA diambil dari sheet bulan yang bersangkutan (misal Dec -> [Dec26] Budgeting)
-      // agar tidak tertimpa dan tidak tertukar dengan sheet bulan lain.
       if (isCellIncome) {
         if (targetSheet) return t.s === targetSheet.name;
         return t.d >= range.start && t.d <= range.end;
       }
 
-      // Jika transaksi INCOME dicatat di sheet bulan tertentu (misal Dec),
-      // pastikan tidak bocor/tercampur ke bulan lain jika periode filter hanya 1 siklus sheet
       if (isIncomeCat && targetSheet && (state.filterMode === 'monthly' || state.filterMode === 'custom')) {
         if (t.s && t.s !== targetSheet.name) return false;
       }
@@ -1686,38 +1702,76 @@
       return;
     }
 
-    wrap.innerHTML = '';
-    filtered.forEach(t => {
-      const st = getCatStyle(t.c);
-      const upperCat = String(t.c || '').trim().toUpperCase();
-      const isInc = upperCat === incLabel;
-      const isSav = savLabels.includes(upperCat);
+    // Urutkan dari tanggal terbaru ke paling lama.
+    // Jika tanggal sama, transaksi yang paling baru diinput (nomor baris sheet lebih besar) ditaruh di atas.
+    filtered.sort((a, b) => {
+      const da = String(a.d || '');
+      const db = String(b.d || '');
+      if (da !== db) return db.localeCompare(da);
+      return Number(b.r || 0) - Number(a.r || 0);
+    });
 
-      const item = document.createElement('div');
-      item.className = 'tx-item';
-      item.innerHTML = `
-        <div class="tx-ico" style="background:${st.bg}; color:${st.text};">${st.icon}</div>
-        <div class="tx-main">
-          <div class="tx-title">${escapeHtml(t.n || t.c || 'Transaksi')}</div>
-          <div class="tx-sub">
-            <span>${fmtDateShort(t.d)}</span>
-            <span>•</span>
-            <span class="cat-badge" style="background:${st.bg}; color:${st.text};">${escapeHtml(t.c)}</span>
+    // Grouping per tanggal
+    const groups = new Map();
+    filtered.forEach(t => {
+      const dateKey = String(t.d || 'Tanpa Tanggal');
+      if (!groups.has(dateKey)) groups.set(dateKey, []);
+      groups.get(dateKey).push(t);
+    });
+
+    const todayStr = toYmd(new Date());
+    const yestDt = new Date();
+    yestDt.setDate(yestDt.getDate() - 1);
+    const yesterdayStr = toYmd(yestDt);
+
+    wrap.innerHTML = '';
+    groups.forEach((items, dateKey) => {
+      let label = dateKey;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        const dt = parseYmd(dateKey);
+        const days = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+        label = `${days[dt.getDay()]}, ${fmtDateFull(dt)}`;
+        if (dateKey === todayStr) label = `Hari Ini • ${fmtDateShort(dateKey)}`;
+        else if (dateKey === yesterdayStr) label = `Kemarin • ${fmtDateShort(dateKey)}`;
+      }
+
+      const header = document.createElement('div');
+      header.className = 'tx-date-header';
+      header.innerHTML = `<span>${escapeHtml(label)}</span><span>${items.length} transaksi</span>`;
+      wrap.appendChild(header);
+
+      items.forEach(t => {
+        const st = getCatStyle(t.c);
+        const upperCat = String(t.c || '').trim().toUpperCase();
+        const isInc = upperCat === incLabel;
+        const isSav = savLabels.includes(upperCat);
+
+        const item = document.createElement('div');
+        item.className = 'tx-item';
+        item.innerHTML = `
+          <div class="tx-ico" style="background:${st.bg}; color:${st.text};">${st.icon}</div>
+          <div class="tx-main">
+            <div class="tx-title">${escapeHtml(t.n || t.c || 'Transaksi')}</div>
+            <div class="tx-sub">
+              <span>${fmtDateShort(t.d)}</span>
+              <span>•</span>
+              <span class="cat-badge" style="background:${st.bg}; color:${st.text};">${escapeHtml(t.c)}</span>
+            </div>
           </div>
-        </div>
-        <div class="tx-right">
-          <div class="tx-amt ${isInc ? 'inc' : isSav ? 'sav' : 'exp'}">${isInc ? '+' : ''}${rp(t.a)}</div>
-          ${t.doc ? '<span class="doc-tag">📎 Bukti</span>' : ''}
-        </div>
-      `;
-      item.onclick = () => {
-        if (String(t.id).startsWith('cell|')) {
-          toast(`Pemasukan ini diambil dari sel Monthly Income pada sheet ${t.s}.`);
-          return;
-        }
-        openTxModal(t);
-      };
-      wrap.appendChild(item);
+          <div class="tx-right">
+            <div class="tx-amt ${isInc ? 'inc' : isSav ? 'sav' : 'exp'}">${isInc ? '+' : ''}${rp(t.a)}</div>
+            ${t.doc ? '<span class="doc-tag">📎 Bukti</span>' : ''}
+          </div>
+        `;
+        item.onclick = () => {
+          if (String(t.id).startsWith('cell|')) {
+            toast(`Pemasukan ini diambil dari sel Monthly Income pada sheet ${t.s}.`);
+            return;
+          }
+          openTxModal(t);
+        };
+        wrap.appendChild(item);
+      });
     });
   }
 
@@ -1990,7 +2044,6 @@
     if (plan <= 0 || sumInfo.left === null || sumInfo.left === undefined) return null;
 
     let currentLeft = Number(sumInfo.left);
-    // Jika sedang edit transaksi pada kategori & sheet yang sama, kembalikan dulu nominal lama ke sisa saat ini
     if (state.editTx &&
         String(state.editTx.c || '').trim().toUpperCase() === normCat &&
         String(state.editTx.s || '') === String(sheetName || '')) {
@@ -2000,7 +2053,6 @@
     const afterLeft = currentLeft - Number(amount || 0);
     const pctAfter = (afterLeft / plan) * 100;
 
-    // Trigger jika sisa setelah dicatat <= 10%
     if (pctAfter > 10) return null;
 
     const level = pctAfter < 5 ? 'red' : 'amber';
@@ -2137,7 +2189,6 @@
     if (!date) return toast('Pilih tanggal transaksi.');
     if (!state.selectedCat) return toast('Pilih kategori.');
 
-    // Cek warning sisa budget (<10% amber, <5% red; dikecualikan untuk RELIGION)
     const warnInfo = evaluateBudgetWarning(state.selectedCat, sheet, amt);
     if (warnInfo) {
       const proceed = await showBudgetWarningModal(warnInfo);
@@ -2232,7 +2283,7 @@
   const pinState = {
     savedPin: localStorage.getItem('duitku_pin') || '',
     buffer: '',
-    setupFirstPin: '' // digunakan saat buat PIN baru (2x konfirmasi)
+    setupFirstPin: ''
   };
 
   function updatePinDots() {
@@ -2283,7 +2334,6 @@
 
     if (pinState.buffer.length === 4) {
       setTimeout(() => {
-        // Mode 1: Belum punya PIN -> buat PIN baru (2 tahap konfirmasi)
         if (!pinState.savedPin) {
           if (!pinState.setupFirstPin) {
             pinState.setupFirstPin = pinState.buffer;
@@ -2313,7 +2363,6 @@
           return;
         }
 
-        // Mode 2: Verifikasi PIN yang sudah tersimpan
         if (pinState.buffer === pinState.savedPin) {
           unlockApp();
         } else {
@@ -2365,7 +2414,6 @@
     showLockScreen();
   };
 
-  // Otomatis kunci kembali saat aplikasi di-minimize / pindah tab > 60 detik
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

@@ -348,100 +348,185 @@
       font-weight: 600;
     }
 
-    /* BUDGET VIEW + DIAGRAM PERSENTASE PENGELUARAN */
+    /* BUDGET VIEW + MODERN AESTHETIC DONUT CHART */
     .exp-chart-card {
-      background: #fff;
-      border-radius: 18px;
-      padding: 15px 14px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(24,26,37,0.04);
+      background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+      border: 1px solid #e6e9f2;
+      box-shadow: 0 10px 28px rgba(24, 26, 37, 0.05);
     }
-    .exp-chart-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 12px;
+    .exp-chart-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      margin-bottom: 16px;
     }
-    .exp-chart-body {
+    .exp-chart-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .exp-chart-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .exp-chart-pill {
+      background: #f2efff;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .exp-donut-stage {
       display: flex;
-      align-items: center;
-      gap: 14px;
+      justify-content: center;
+      margin-bottom: 16px;
     }
     .exp-donut-wrap {
       position: relative;
-      width: 116px;
-      height: 116px;
-      flex-shrink: 0;
+      width: 176px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .exp-donut-svg {
+      width: 176px;
+      height: 176px;
+      overflow: visible;
+      filter: drop-shadow(0 6px 14px rgba(24, 26, 37, 0.08));
+    }
+    .exp-seg {
+      transition: stroke-width 0.22s ease, opacity 0.22s ease;
+      cursor: pointer;
+    }
+    .exp-seg.dim { opacity: 0.25; }
+    .exp-seg.active { stroke-width: 24px; }
     .exp-donut-center {
       position: absolute;
-      inset: 0;
+      inset: 28px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: inset 0 2px 10px rgba(24, 26, 37, 0.04);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
+      padding: 8px;
       pointer-events: none;
     }
-    .exp-donut-center small {
-      font-size: 9.5px;
+    .exp-donut-center .c-lbl {
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--muted);
+      max-width: 96px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .exp-donut-center b {
-      font-size: 11.5px;
+    .exp-donut-center .c-val {
+      font-size: 15px;
       font-weight: 800;
       color: var(--text);
-      margin-top: 1px;
+      margin-top: 2px;
+      letter-spacing: -0.3px;
+    }
+    .exp-donut-center .c-pct {
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f3f4fa;
+      color: var(--muted);
     }
     .exp-legend {
-      flex: 1;
-      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 165px;
-      overflow-y: auto;
+      gap: 9px;
     }
-    .exp-legend-row {
+    .exp-legend-item {
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: #f8f9fd;
+      border: 1px solid #edf0f7;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .exp-legend-item:active { transform: scale(0.985); }
+    .exp-legend-item.active {
+      background: #fff;
+      border-color: var(--seg-color, var(--primary));
+      box-shadow: 0 4px 12px rgba(24, 26, 37, 0.07);
+    }
+    .exp-legend-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      font-size: 11.5px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
     .exp-legend-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
-    .exp-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
+    .exp-leg-ico {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
       flex-shrink: 0;
     }
     .exp-leg-name {
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .exp-leg-pct {
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
+    .exp-legend-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
     }
     .exp-leg-amt {
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .exp-leg-pct {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      min-width: 42px;
+      text-align: center;
+    }
+    .exp-mini-track {
+      height: 5px;
+      background: #e9ecf5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .exp-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
     }
 
     .budget-period-note {
@@ -1486,7 +1571,8 @@
     editTx: null,
     selectedCat: '',
     photoPayload: null,
-    collapsedDates: {}
+    collapsedDates: {},
+    selectedChartCat: null
   };
 
   /* ==================== DATE HELPERS ==================== */
@@ -1589,6 +1675,7 @@
     else if (state.filterMode === 'weekly') d.setDate(d.getDate() + (step * 7));
     else if (state.filterMode === 'monthly') d.setMonth(d.getMonth() + step);
     state.cursorDate = d;
+    state.selectedChartCat = null;
     renderAll();
   }
 
@@ -1620,9 +1707,9 @@
 
   function rpShortAmt(n) {
     const abs = Math.abs(Number(n || 0));
-    if (abs >= 1000000) return (abs / 1000000).toFixed(abs % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt';
-    if (abs >= 1000) return Math.round(abs / 1000) + 'rb';
-    return abs.toLocaleString('id-ID');
+    if (abs >= 1000000) return 'Rp ' + (abs / 1000000).toFixed(abs % 1000000 === 0 ? 0 : 1).replace('.', ',') + ' jt';
+    if (abs >= 1000) return 'Rp ' + Math.round(abs / 1000) + ' rb';
+    return 'Rp ' + abs.toLocaleString('id-ID');
   }
 
   function toast(msg) {
@@ -1652,7 +1739,6 @@
   async function loadData(showMsg = false) {
     try {
       const data = await apiPost({ action: 'list' });
-      // Angka pemasukan dari sel Monthly Income (cell|...) tetap dipertahankan
       state.tx = data.tx || [];
       state.sheets = data.sheets || [];
       if (data.cats && data.cats.length) state.cats = data.cats.map(c => c.trim());
@@ -1801,8 +1887,6 @@
       return;
     }
 
-    // Urutkan dari tanggal terbaru ke paling lama.
-    // Jika tanggal sama, baris yang paling baru diinput (nomor baris lebih besar) di atas.
     filtered.sort((a, b) => {
       const da = String(a.d || '');
       const db = String(b.d || '');
@@ -1810,7 +1894,6 @@
       return Number(b.r || 0) - Number(a.r || 0);
     });
 
-    // Grouping per tanggal
     const groups = new Map();
     filtered.forEach(t => {
       const dateKey = String(t.d || 'Tanpa Tanggal');
@@ -1905,7 +1988,7 @@
     });
   }
 
-  /* ==================== BUDGET VIEW + DIAGRAM PERSENTASE PENGELUARAN ==================== */
+  /* ==================== BUDGET VIEW + MODERN AESTHETIC DONUT CHART ==================== */
   function buildExpenseChartHtml() {
     const list = getFilteredTxByRange();
     const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
@@ -1926,8 +2009,13 @@
     if (totalExp <= 0) {
       return `
         <div class="exp-chart-card">
-          <div class="exp-chart-title"><span>Diagram Pengeluaran</span></div>
-          <div style="font-size:12.5px; color:var(--muted); text-align:center; padding:12px 0;">
+          <div class="exp-chart-header">
+            <div>
+              <div class="exp-chart-title">Persentase Pengeluaran</div>
+              <div class="exp-chart-sub">Distribusi pengeluaran per kategori</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); text-align:center; padding:18px 0;">
             Belum ada pengeluaran pada rentang waktu ini.
           </div>
         </div>
@@ -1943,29 +2031,53 @@
       }))
       .sort((a, b) => b.amt - a.amt);
 
-    const r = 44;
-    const cx = 58;
-    const cy = 58;
+    const activeCat = items.some(it => it.cat === state.selectedChartCat) ? state.selectedChartCat : null;
+    const activeItem = activeCat ? items.find(it => it.cat === activeCat) : null;
+
+    const r = 68;
+    const cx = 88;
+    const cy = 88;
     const circumference = 2 * Math.PI * r;
+    const gap = items.length > 1 ? 3.5 : 0;
     let offset = 0;
+
     const segments = items.map(it => {
-      const dash = (it.amt / totalExp) * circumference;
-      const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.style.accent}" stroke-width="18" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
-      offset += dash;
+      const rawDash = (it.amt / totalExp) * circumference;
+      const dash = Math.max(0, rawDash - gap);
+      const isSelected = activeCat === it.cat;
+      const isDim = activeCat && !isSelected;
+      const cls = `exp-seg${isSelected ? ' active' : ''}${isDim ? ' dim' : ''}`;
+      const seg = `<circle class="${cls}" data-chart-cat="${escapeHtml(it.cat)}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.style.accent}" stroke-width="20" stroke-linecap="butt" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+      offset += rawDash;
       return seg;
     }).join('');
 
+    const centerLabel = activeItem ? activeItem.cat : 'Total Pengeluaran';
+    const centerVal = activeItem ? rpShortAmt(activeItem.amt) : rpShortAmt(totalExp);
+    const centerPct = activeItem
+      ? (activeItem.pct >= 10 ? Math.round(activeItem.pct) + '%' : activeItem.pct.toFixed(1).replace('.', ',') + '%')
+      : `${items.length} kategori`;
+    const centerPctStyle = activeItem
+      ? `background:${activeItem.style.bg}; color:${activeItem.style.text};`
+      : '';
+
     const legend = items.map(it => {
       const pctStr = it.pct >= 10 ? Math.round(it.pct) + '%' : it.pct.toFixed(1).replace('.', ',') + '%';
+      const isSelected = activeCat === it.cat;
       return `
-        <div class="exp-legend-row">
-          <div class="exp-legend-left">
-            <span class="exp-dot" style="background:${it.style.accent};"></span>
-            <span class="exp-leg-name">${escapeHtml(it.cat)}</span>
+        <div class="exp-legend-item${isSelected ? ' active' : ''}" data-chart-cat="${escapeHtml(it.cat)}" style="--seg-color:${it.style.accent};">
+          <div class="exp-legend-top">
+            <div class="exp-legend-left">
+              <span class="exp-leg-ico" style="background:${it.style.bg}; color:${it.style.text};">${it.style.icon}</span>
+              <span class="exp-leg-name">${escapeHtml(it.cat)}</span>
+            </div>
+            <div class="exp-legend-right">
+              <span class="exp-leg-amt">${rp(it.amt)}</span>
+              <span class="exp-leg-pct" style="background:${it.style.bg}; color:${it.style.text};">${pctStr}</span>
+            </div>
           </div>
-          <div style="text-align:right;">
-            <span class="exp-leg-pct">${pctStr}</span>
-            <div class="exp-leg-amt">${rp(it.amt)}</div>
+          <div class="exp-mini-track">
+            <div class="exp-mini-fill" style="width:${Math.max(2, it.pct)}%; background:${it.style.accent};"></div>
           </div>
         </div>
       `;
@@ -1973,23 +2085,27 @@
 
     return `
       <div class="exp-chart-card">
-        <div class="exp-chart-title">
-          <span>Persentase Pengeluaran</span>
-          <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${items.length} kategori</span>
+        <div class="exp-chart-header">
+          <div>
+            <div class="exp-chart-title">Persentase Pengeluaran</div>
+            <div class="exp-chart-sub">${activeItem ? 'Ketuk lagi untuk lihat total' : 'Ketuk kategori untuk fokus'}</div>
+          </div>
+          <span class="exp-chart-pill">${items.length} kategori</span>
         </div>
-        <div class="exp-chart-body">
+        <div class="exp-donut-stage">
           <div class="exp-donut-wrap">
-            <svg width="116" height="116" viewBox="0 0 116 116">
-              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#eef1f7" stroke-width="18" />
+            <svg class="exp-donut-svg" viewBox="0 0 176 176">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#eff2f9" stroke-width="20" />
               ${segments}
             </svg>
             <div class="exp-donut-center">
-              <small>Total</small>
-              <b>${rpShortAmt(totalExp)}</b>
+              <span class="c-lbl">${escapeHtml(centerLabel)}</span>
+              <span class="c-val">${centerVal}</span>
+              <span class="c-pct" style="${centerPctStyle}">${centerPct}</span>
             </div>
           </div>
-          <div class="exp-legend">${legend}</div>
         </div>
+        <div class="exp-legend">${legend}</div>
       </div>
     `;
   }
@@ -2004,45 +2120,52 @@
 
     if (!sums.length) {
       wrap.innerHTML = html + '<div class="empty">Ringkasan budget belum ditemukan pada periode sheet ini.</div>';
-      return;
+    } else {
+      html += `<div class="budget-period-note">
+        <span>Periode Sheet: <b>${escapeHtml(sheetObj.name)}</b></span>
+        <span>Sisa Budget</span>
+      </div>`;
+      wrap.innerHTML = html;
+
+      sums.forEach(item => {
+        const st = getCatStyle(item.c);
+        const plan = item.plan || 0;
+        const used = item.used || 0;
+        const left = item.left;
+        const pct = plan > 0 ? Math.min(100, Math.round((used / plan) * 100)) : 0;
+        const barColor = left !== null && left < 0 ? '#ef4444' : pct >= 85 ? '#f59e0b' : st.accent;
+
+        const card = document.createElement('div');
+        card.className = 'budget-card';
+        card.innerHTML = `
+          <div class="budget-head">
+            <div class="budget-cat">
+              <div class="budget-ico" style="background:${st.bg}; color:${st.text};">${st.icon}</div>
+              <span>${escapeHtml(item.c)}</span>
+            </div>
+            <div style="font-size:13px; font-weight:800; color:${left !== null && left < 0 ? '#dc2626' : '#059669'};">
+              ${left !== null ? rp(left) : '-'}
+            </div>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" style="width:${pct}%; background:${barColor};"></div>
+          </div>
+          <div class="budget-nums">
+            <span>Terpakai: <b>${rp(used)}</b></span>
+            <span>Budget: <b>${plan > 0 ? rp(plan) : '-'}</b></span>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
     }
 
-    html += `<div class="budget-period-note">
-      <span>Periode Sheet: <b>${escapeHtml(sheetObj.name)}</b></span>
-      <span>Sisa Budget</span>
-    </div>`;
-
-    wrap.innerHTML = html;
-
-    sums.forEach(item => {
-      const st = getCatStyle(item.c);
-      const plan = item.plan || 0;
-      const used = item.used || 0;
-      const left = item.left;
-      const pct = plan > 0 ? Math.min(100, Math.round((used / plan) * 100)) : 0;
-      const barColor = left !== null && left < 0 ? '#ef4444' : pct >= 85 ? '#f59e0b' : st.accent;
-
-      const card = document.createElement('div');
-      card.className = 'budget-card';
-      card.innerHTML = `
-        <div class="budget-head">
-          <div class="budget-cat">
-            <div class="budget-ico" style="background:${st.bg}; color:${st.text};">${st.icon}</div>
-            <span>${escapeHtml(item.c)}</span>
-          </div>
-          <div style="font-size:13px; font-weight:800; color:${left !== null && left < 0 ? '#dc2626' : '#059669'};">
-            ${left !== null ? rp(left) : '-'}
-          </div>
-        </div>
-        <div class="prog-track">
-          <div class="prog-fill" style="width:${pct}%; background:${barColor};"></div>
-        </div>
-        <div class="budget-nums">
-          <span>Terpakai: <b>${rp(used)}</b></span>
-          <span>Budget: <b>${plan > 0 ? rp(plan) : '-'}</b></span>
-        </div>
-      `;
-      wrap.appendChild(card);
+    // Interaksi ketuk donut/legend untuk fokus kategori
+    wrap.querySelectorAll('[data-chart-cat]').forEach(el => {
+      el.addEventListener('click', () => {
+        const clicked = el.getAttribute('data-chart-cat');
+        state.selectedChartCat = (state.selectedChartCat === clicked) ? null : clicked;
+        renderBudgetView();
+      });
     });
   }
 
@@ -2328,6 +2451,7 @@
   document.querySelectorAll('#timeFilterBar .tf-btn').forEach(btn => {
     btn.onclick = () => {
       state.filterMode = btn.dataset.mode;
+      state.selectedChartCat = null;
       if (state.filterMode === 'custom' && (!state.customStart || !state.customEnd)) {
         const def = getDefaultCustomRange(state.cursorDate);
         state.customStart = def.start;
@@ -2339,8 +2463,8 @@
 
   document.getElementById('btnPrevRange').onclick = () => shiftCursor(-1);
   document.getElementById('btnNextRange').onclick = () => shiftCursor(1);
-  document.getElementById('customStart').onchange = (e) => { state._customTouched = true; state.customStart = e.target.value; renderAll(); };
-  document.getElementById('customEnd').onchange = (e) => { state._customTouched = true; state.customEnd = e.target.value; renderAll(); };
+  document.getElementById('customStart').onchange = (e) => { state._customTouched = true; state.customStart = e.target.value; state.selectedChartCat = null; renderAll(); };
+  document.getElementById('customEnd').onchange = (e) => { state._customTouched = true; state.customEnd = e.target.value; state.selectedChartCat = null; renderAll(); };
 
   document.getElementById('btnAdd').onclick = () => openTxModal(null);
   document.getElementById('closeTxModal').onclick = () => document.getElementById('txModal').classList.remove('open');

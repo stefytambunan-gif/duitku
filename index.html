@@ -732,28 +732,6 @@
       cursor: pointer;
     }
 
-    .type-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: #f1f3f9;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
-    .type-btn {
-      border: none;
-      padding: 9px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 13px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .type-btn.active.exp { background: #fff; color: var(--red); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    .type-btn.active.inc { background: #fff; color: var(--green); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-
     .field { margin-bottom: 14px; min-width: 0; }
     .field label {
       display: block;
@@ -1321,7 +1299,7 @@
         <span class="bnav-ico">🖼️</span>
         <span>Bukti Foto</span>
       </button>
-      <button type="button" class="bnav-add" id="btnAdd" title="Tambah Transaksi">
+      <button type="button" class="bnav-add" id="btnAdd" title="Tambah Pengeluaran">
         <span class="plus">+</span>
         <span>Tambah</span>
       </button>
@@ -1342,17 +1320,12 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT TRANSAKSI -->
+  <!-- MODAL TAMBAH / EDIT PENGELUARAN (FITUR PEMASUKAN DIHAPUS) -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title" id="modalTitle">Tambah Transaksi</div>
+        <div class="modal-title" id="modalTitle">Tambah Pengeluaran</div>
         <button class="close-btn" id="closeTxModal">✕</button>
-      </div>
-
-      <div class="type-switch">
-        <button type="button" class="type-btn active exp" id="typeExp">Pengeluaran</button>
-        <button type="button" class="type-btn inc" id="typeInc">Pemasukan</button>
       </div>
 
       <div class="field">
@@ -1511,7 +1484,6 @@
     customEnd: '',
     activeTab: 'tx',
     editTx: null,
-    formType: 'expense',
     selectedCat: '',
     photoPayload: null,
     collapsedDates: {}
@@ -1680,8 +1652,8 @@
   async function loadData(showMsg = false) {
     try {
       const data = await apiPost({ action: 'list' });
-      // Hapus automasi pemasukan otomatis dari sel sheet (cell|...)
-      state.tx = (data.tx || []).filter(t => !String(t.id || '').startsWith('cell|'));
+      // Angka pemasukan dari sel Monthly Income (cell|...) tetap dipertahankan
+      state.tx = data.tx || [];
       state.sheets = data.sheets || [];
       if (data.cats && data.cats.length) state.cats = data.cats.map(c => c.trim());
       if (data.cfg) state.cfg = data.cfg;
@@ -1689,8 +1661,9 @@
       if (!state._initialized) {
         state._initialized = true;
         let ref = new Date();
-        if (state.tx.length) {
-          const latestTx = [...state.tx].sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+        const nonCellTx = state.tx.filter(t => !String(t.id || '').startsWith('cell|'));
+        if (nonCellTx.length) {
+          const latestTx = [...nonCellTx].sort((a, b) => (a.d < b.d ? 1 : -1))[0];
           if (latestTx && latestTx.d) {
             ref = parseYmd(latestTx.d);
             state.cursorDate = ref;
@@ -1711,17 +1684,21 @@
     }
   }
 
-  /* ==================== RENDER UI ==================== */
+  /* ==================== RENDER UI (TERISOLASI PER SHEET BULANAN) ==================== */
   function getFilteredTxByRange() {
     const range = getActiveDateRange();
     const targetSheet = resolveSheetForRange(range);
     const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
 
     return state.tx.filter(t => {
-      // Pastikan tidak ada automasi cell income yang masuk
-      if (String(t.id || '').startsWith('cell|')) return false;
-
+      const isCellIncome = String(t.id || '').startsWith('cell|');
       const isIncomeCat = String(t.c || '').trim().toUpperCase() === incLabel;
+
+      if (isCellIncome) {
+        if (targetSheet) return t.s === targetSheet.name;
+        return t.d >= range.start && t.d <= range.end;
+      }
+
       if (isIncomeCat && targetSheet && (state.filterMode === 'monthly' || state.filterMode === 'custom')) {
         if (t.s && t.s !== targetSheet.name) return false;
       }
@@ -1857,7 +1834,6 @@
         else if (dateKey === yesterdayStr) label = `Kemarin • ${fmtDateShort(dateKey)}`;
       }
 
-      // Hitung total pengeluaran hari tersebut untuk ditampilkan di header
       let dayExp = 0;
       items.forEach(it => {
         const c = String(it.c || '').trim().toUpperCase();
@@ -1914,7 +1890,13 @@
             ${t.doc ? '<span class="doc-tag">📎 Bukti</span>' : ''}
           </div>
         `;
-        item.onclick = () => openTxModal(t);
+        item.onclick = () => {
+          if (String(t.id).startsWith('cell|')) {
+            toast(`Pemasukan ini diambil dari sel Monthly Income pada sheet ${t.s}.`);
+            return;
+          }
+          openTxModal(t);
+        };
         itemsWrap.appendChild(item);
       });
 
@@ -1961,7 +1943,6 @@
       }))
       .sort((a, b) => b.amt - a.amt);
 
-    // SVG Donut chart
     const r = 44;
     const cx = 58;
     const cy = 58;
@@ -2146,7 +2127,7 @@
     document.getElementById('albumModal').classList.add('open');
   }
 
-  /* ==================== FORM MODAL & PILIHAN KATEGORI ==================== */
+  /* ==================== FORM MODAL (KHUSUS PENGELUARAN) ==================== */
   function renderCategoryPills() {
     const grid = document.getElementById('catGrid');
     const targetSheetName = document.getElementById('fSheet').value;
@@ -2223,12 +2204,9 @@
       selSheet.appendChild(opt);
     });
 
-    const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
     if (tx) {
       document.getElementById('modalTitle').textContent = 'Edit Transaksi';
       document.getElementById('btnDeleteTx').style.display = 'block';
-      const isInc = String(tx.c || '').trim().toUpperCase() === incLabel;
-      setFormType(isInc ? 'income' : 'expense');
       document.getElementById('fAmount').value = Number(tx.a || 0).toLocaleString('id-ID');
       document.getElementById('fNote').value = tx.n || '';
       document.getElementById('fDate').value = tx.d || toYmd(new Date());
@@ -2242,10 +2220,9 @@
         document.getElementById('existingDocWrap').style.display = 'none';
       }
     } else {
-      document.getElementById('modalTitle').textContent = 'Tambah Transaksi';
+      document.getElementById('modalTitle').textContent = 'Tambah Pengeluaran';
       document.getElementById('btnDeleteTx').style.display = 'none';
       document.getElementById('existingDocWrap').style.display = 'none';
-      setFormType('expense');
       document.getElementById('fAmount').value = '';
       document.getElementById('fNote').value = '';
       const todayStr = toYmd(new Date());
@@ -2257,21 +2234,12 @@
     document.getElementById('txModal').classList.add('open');
   }
 
-  function setFormType(type) {
-    state.formType = type;
-    document.getElementById('typeExp').classList.toggle('active', type === 'expense');
-    document.getElementById('typeInc').classList.toggle('active', type === 'income');
-    document.getElementById('catField').style.display = 'block';
-  }
-
   function escapeHtml(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
 
   /* ==================== BUDGET WARNING CHECKER ==================== */
   function evaluateBudgetWarning(catName, sheetName, amount) {
-    if (state.formType !== 'expense') return null;
-
     const normCat = String(catName || '').trim().toUpperCase();
     if (normCat === 'RELIGION') return null;
 
@@ -2381,8 +2349,6 @@
     if (e.target.id === 'albumModal') document.getElementById('albumModal').classList.remove('open');
   };
 
-  document.getElementById('typeExp').onclick = () => setFormType('expense');
-  document.getElementById('typeInc').onclick = () => setFormType('income');
   document.getElementById('fSheet').onchange = () => renderCategoryPills();
   document.getElementById('fDate').onchange = (e) => {
     if (!state.editTx && e.target.value) {
@@ -2448,7 +2414,7 @@
           row: state.editTx.r,
           expect: { d: state.editTx.d, a: state.editTx.a, c: state.editTx.c, n: state.editTx.n },
           new: {
-            type: state.formType,
+            type: 'expense',
             amount: amt,
             note: note,
             category: state.selectedCat,
@@ -2462,7 +2428,7 @@
         await apiPost({
           action: 'add',
           reqId: 'tx_' + Date.now(),
-          type: state.formType,
+          type: 'expense',
           amount: amt,
           note: note,
           category: state.selectedCat,

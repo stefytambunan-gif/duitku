@@ -592,6 +592,178 @@
     }
     .prog-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
 
+    /* ==================== JADWAL PEMBAYARAN VIEW ==================== */
+    .sched-hero {
+      background: linear-gradient(135deg, #181a25 0%, #2d3150 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(24,26,37,0.14);
+    }
+    .sched-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sched-hero-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .sched-payday-pill {
+      background: rgba(255,255,255,0.14);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sched-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sched-stat {
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 8px 9px;
+    }
+    .sched-stat .s-lbl {
+      font-size: 10px;
+      opacity: 0.78;
+      font-weight: 600;
+    }
+    .sched-stat .s-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .sched-progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .sched-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .sched-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(24,26,37,0.04);
+      transition: border-color 0.15s;
+    }
+    .sched-card.paid {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 60%);
+    }
+    .sched-card.overdue {
+      border-color: #fecaca;
+    }
+    .sched-card-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .sched-date-box {
+      width: 48px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+    .sched-date-box .d-num { font-size: 19px; line-height: 1; }
+    .sched-date-box .d-mon { font-size: 10px; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .sched-main { flex: 1; min-width: 0; }
+    .sched-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sched-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sched-rule {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .sched-amt-col { text-align: right; flex-shrink: 0; }
+    .sched-amt {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .sched-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .sched-badge.paid { background: #d1fae5; color: #047857; }
+    .sched-badge.today { background: #fef3c7; color: #b45309; }
+    .sched-badge.soon { background: #ede9fe; color: #5b21b6; }
+    .sched-badge.overdue { background: #fee2e2; color: #b91c1c; }
+
+    .sched-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e7eaf3;
+    }
+    .sched-btn {
+      flex: 1;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8f9fd;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .sched-btn:active { transform: scale(0.97); }
+    .sched-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .sched-btn.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+
     /* GALLERY VIEW (GROUPED BY CATEGORY + PHOTO THUMBNAILS) */
     .gal-grid {
       display: grid;
@@ -624,9 +796,7 @@
       object-fit: cover;
       display: block;
     }
-    .gal-fallback-ico {
-      font-size: 36px;
-    }
+    .gal-fallback-ico { font-size: 36px; }
     .gal-count-badge {
       position: absolute;
       top: 8px;
@@ -669,7 +839,7 @@
       font-weight: 600;
     }
 
-    /* ALBUM MODAL (SEMUA FOTO DALAM 1 KATEGORI) */
+    /* ALBUM MODAL */
     .album-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -728,7 +898,7 @@
       margin-top: 2px;
     }
 
-    /* BOTTOM NAVIGATION BAR + ADD BUTTON */
+    /* BOTTOM NAVIGATION BAR (4 TAB + ADD BUTTON) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -740,15 +910,15 @@
       border-top: 1px solid var(--border);
       box-shadow: 0 -6px 24px rgba(24, 26, 37, 0.06);
       z-index: 60;
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
     }
     .bottom-nav-inner {
       max-width: 560px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr auto;
+      grid-template-columns: repeat(4, 1fr) auto;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .bnav-item {
       border: none;
@@ -758,15 +928,16 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 12px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
+      min-width: 0;
     }
-    .bnav-item .bnav-ico { font-size: 18px; line-height: 1; }
+    .bnav-item .bnav-ico { font-size: 17px; line-height: 1; }
     .bnav-item.active {
       color: var(--primary);
       background: #f2efff;
@@ -775,20 +946,20 @@
       background: linear-gradient(135deg, #5b3df5, #7b5cfa);
       color: #fff;
       border: none;
-      height: 46px;
-      padding: 0 16px;
-      border-radius: 15px;
-      font-size: 13px;
+      height: 44px;
+      padding: 0 13px;
+      border-radius: 14px;
+      font-size: 12.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       box-shadow: 0 6px 18px rgba(99, 71, 245, 0.34);
       cursor: pointer;
       white-space: nowrap;
     }
     .bnav-add:active { transform: scale(0.95); }
-    .bnav-add .plus { font-size: 20px; line-height: 1; font-weight: 600; }
+    .bnav-add .plus { font-size: 19px; line-height: 1; font-weight: 600; }
 
     /* MODAL SHEET */
     .modal-backdrop {
@@ -877,7 +1048,7 @@
       font-size: 13px;
     }
 
-    /* CATEGORY PILLS WITH ICON, COLOR & BUDGET */
+    /* CATEGORY PILLS */
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -927,7 +1098,6 @@
     .cat-pill-budget.ok { color: #059669; }
     .cat-pill-budget.warn { color: #d97706; }
     .cat-pill-budget.over { color: #dc2626; }
-
     .cat-pill.selected {
       border-color: var(--pill-accent, var(--primary));
       background: var(--pill-bg, #f3f0ff);
@@ -1069,18 +1239,9 @@
       color: var(--muted);
       padding: 4px 0;
     }
-    .warn-row .w-val {
-      font-weight: 700;
-      color: var(--text);
-    }
-    .warn-divider {
-      border-top: 1px dashed #dde1ec;
-      margin: 7px 0;
-    }
-    .warn-row.total {
-      padding-top: 2px;
-      font-weight: 800;
-    }
+    .warn-row .w-val { font-weight: 700; color: var(--text); }
+    .warn-divider { border-top: 1px dashed #dde1ec; margin: 7px 0; }
+    .warn-row.total { padding-top: 2px; font-weight: 800; }
     .warn-card.amber .warn-row.total .w-lbl,
     .warn-card.amber .warn-row.total .w-val { color: #d97706; }
     .warn-card.red .warn-row.total .w-lbl,
@@ -1111,9 +1272,7 @@
       cursor: pointer;
     }
     .warn-card.amber .warn-btn-confirm { background: #d97706; }
-    .warn-card.amber .warn-btn-confirm:active { background: #b45309; }
     .warn-card.red .warn-btn-confirm { background: #dc2626; }
-    .warn-card.red .warn-btn-confirm:active { background: #b91c1c; }
 
     /* ==================== PIN LOCK OVERLAY ==================== */
     .lock-screen {
@@ -1145,25 +1304,9 @@
       margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.16);
     }
-    .lock-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      text-align: center;
-    }
-    .lock-sub {
-      font-size: 13px;
-      opacity: 0.85;
-      margin-top: 6px;
-      text-align: center;
-      max-width: 280px;
-      line-height: 1.4;
-    }
-    .pin-dots {
-      display: flex;
-      gap: 16px;
-      margin: 26px 0 12px;
-    }
+    .lock-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; text-align: center; }
+    .lock-sub { font-size: 13px; opacity: 0.85; margin-top: 6px; text-align: center; max-width: 280px; line-height: 1.4; }
+    .pin-dots { display: flex; gap: 16px; margin: 26px 0 12px; }
     .pin-dot {
       width: 15px;
       height: 15px;
@@ -1178,9 +1321,7 @@
       transform: scale(1.12);
       box-shadow: 0 0 12px rgba(255,255,255,0.55);
     }
-    .pin-dots.shake {
-      animation: pinShake 0.36s ease;
-    }
+    .pin-dots.shake { animation: pinShake 0.36s ease; }
     @keyframes pinShake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-10px); }
@@ -1188,20 +1329,8 @@
       60% { transform: translateX(-7px); }
       80% { transform: translateX(7px); }
     }
-    .lock-err {
-      height: 18px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #fecaca;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 74px);
-      gap: 14px 18px;
-      justify-content: center;
-    }
+    .lock-err { height: 18px; font-size: 12.5px; font-weight: 700; color: #fecaca; margin-bottom: 14px; text-align: center; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 14px 18px; justify-content: center; }
     .key-btn {
       width: 74px;
       height: 74px;
@@ -1217,20 +1346,9 @@
       justify-content: center;
       transition: background 0.12s, transform 0.1s;
     }
-    .key-btn:active {
-      background: rgba(255,255,255,0.32);
-      transform: scale(0.93);
-    }
-    .key-btn.ghost {
-      border-color: transparent;
-      background: transparent;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0.85;
-    }
-    .key-btn.ghost:active {
-      background: rgba(255,255,255,0.14);
-    }
+    .key-btn:active { background: rgba(255,255,255,0.32); transform: scale(0.93); }
+    .key-btn.ghost { border-color: transparent; background: transparent; font-size: 13px; font-weight: 700; opacity: 0.85; }
+    .key-btn.ghost:active { background: rgba(255,255,255,0.14); }
 
     /* SISA DANA TERKINI CARD */
     .rem-fund-card {
@@ -1246,36 +1364,14 @@
       box-shadow: 0 4px 14px rgba(24,26,37,0.04);
       transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .rem-fund-card .rem-lbl {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .rem-fund-card .rem-val {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .rem-fund-card.warn-amber {
-      background: #fffbeb;
-      border-color: #f59e0b;
-    }
-    .rem-fund-card.warn-amber .rem-lbl {
-      color: #b45309;
-    }
-    .rem-fund-card.warn-amber .rem-val {
-      color: #d97706;
-    }
-    .rem-fund-card.warn-red {
-      background: #fef2f2;
-      border-color: #ef4444;
-    }
-    .rem-fund-card.warn-red .rem-lbl {
-      color: #b91c1c;
-    }
-    .rem-fund-card.warn-red .rem-val {
-      color: #dc2626;
-    }
+    .rem-fund-card .rem-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .rem-fund-card .rem-val { font-size: 15px; font-weight: 800; color: var(--text); }
+    .rem-fund-card.warn-amber { background: #fffbeb; border-color: #f59e0b; }
+    .rem-fund-card.warn-amber .rem-lbl { color: #b45309; }
+    .rem-fund-card.warn-amber .rem-val { color: #d97706; }
+    .rem-fund-card.warn-red { background: #fef2f2; border-color: #ef4444; }
+    .rem-fund-card.warn-red .rem-lbl { color: #b91c1c; }
+    .rem-fund-card.warn-red .rem-val { color: #dc2626; }
   </style>
 </head>
 <body>
@@ -1322,7 +1418,6 @@
       </div>
     </div>
 
-    <!-- FILTER WAKTU: HARIAN, MINGGUAN, BULANAN, CUSTOM DATE -->
     <div class="time-filter-bar" id="timeFilterBar">
       <button type="button" class="tf-btn" data-mode="daily">Harian</button>
       <button type="button" class="tf-btn" data-mode="weekly">Mingguan</button>
@@ -1330,14 +1425,12 @@
       <button type="button" class="tf-btn active" data-mode="custom">Custom</button>
     </div>
 
-    <!-- NAVIGATOR TANGGAL -->
     <div class="date-subbar" id="dateSubbar" style="display:none;">
       <button type="button" class="nav-arrow" id="btnPrevRange">‹</button>
       <span id="rangeLabel">-</span>
       <button type="button" class="nav-arrow" id="btnNextRange">›</button>
     </div>
 
-    <!-- INPUT RENTANG TANGGAL (DEFAULT MULAI TGL 15 TIAP BULAN) -->
     <div class="custom-date-box open" id="customDateBox">
       <input type="date" class="custom-date-input" id="customStart" />
       <span class="custom-date-sep">s/d</span>
@@ -1381,11 +1474,14 @@
     <!-- TAB: BUDGET -->
     <div id="viewBudget" style="display:none;"></div>
 
+    <!-- TAB: JADWAL PEMBAYARAN -->
+    <div id="viewSchedule" style="display:none;"></div>
+
     <!-- TAB: GALLERY -->
     <div id="viewGallery" style="display:none;"></div>
   </div>
 
-  <!-- BOTTOM NAVIGATION + TOMBOL TAMBAH TRANSAKSI -->
+  <!-- BOTTOM NAVIGATION (4 TAB + TAMBAH) -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="bnav-item active" data-tab="tx">
@@ -1396,9 +1492,13 @@
         <span class="bnav-ico">📊</span>
         <span>Budget</span>
       </button>
+      <button type="button" class="bnav-item" data-tab="schedule">
+        <span class="bnav-ico">🗓️</span>
+        <span>Jadwal</span>
+      </button>
       <button type="button" class="bnav-item" data-tab="gallery">
         <span class="bnav-ico">🖼️</span>
-        <span>Bukti Foto</span>
+        <span>Foto</span>
       </button>
       <button type="button" class="bnav-add" id="btnAdd" title="Tambah Pengeluaran">
         <span class="plus">+</span>
@@ -1409,7 +1509,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- MODAL ALBUM KATEGORI (SEMUA FOTO DALAM 1 KATEGORI) -->
+  <!-- MODAL ALBUM KATEGORI -->
   <div class="modal-backdrop" id="albumModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1421,7 +1521,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT PENGELUARAN (FITUR PEMASUKAN DIHAPUS) -->
+  <!-- MODAL TAMBAH / EDIT PENGELUARAN -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1472,7 +1572,7 @@
     </div>
   </div>
 
-  <!-- MODAL BUDGET WARNING (AMBER <= 10% / RED <= 5%) -->
+  <!-- MODAL BUDGET WARNING -->
   <div class="warn-backdrop" id="warnModal">
     <div class="warn-card amber" id="warnCard">
       <div class="warn-icon-box">
@@ -1555,14 +1655,11 @@
     return { icon: '🏷️', bg: '#ede9fe', text: '#5b21b6', accent: '#7c3aed' };
   }
 
-  /* ==================== KONVERSI LINK GOOGLE DRIVE KE DIRECT THUMBNAIL ==================== */
   function getDriveThumbUrl(docUrl, size = 600) {
     if (!docUrl) return '';
     const str = String(docUrl).trim();
     const m = str.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || str.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
-    if (m && m[1]) {
-      return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${size}`;
-    }
+    if (m && m[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${size}`;
     return str;
   }
 
@@ -1588,7 +1685,9 @@
     selectedCat: '',
     photoPayload: null,
     collapsedDates: {},
-    selectedChartCat: null
+    selectedChartCat: null,
+    scheduleCustomAmounts: JSON.parse(localStorage.getItem('duitku_sched_amounts') || '{}'),
+    scheduleManualPaid: JSON.parse(localStorage.getItem('duitku_sched_paid') || '{}')
   };
 
   /* ==================== DATE HELPERS ==================== */
@@ -1612,6 +1711,11 @@
   function fmtDateFull(d) {
     const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function fmtDayName(d) {
+    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    return days[d.getDay()];
   }
 
   function getDefaultCustomRange(refDate = new Date()) {
@@ -1786,7 +1890,7 @@
     }
   }
 
-  /* ==================== RENDER UI (TERISOLASI PER SHEET BULANAN) ==================== */
+  /* ==================== RENDER UI ==================== */
   function getFilteredTxByRange() {
     const range = getActiveDateRange();
     const targetSheet = resolveSheetForRange(range);
@@ -1815,6 +1919,7 @@
     renderCatFilter();
     renderTxList();
     renderBudgetView();
+    renderScheduleView();
     renderGalleryView();
   }
 
@@ -1864,11 +1969,8 @@
     remEl.textContent = rp(rem);
     remCard.classList.remove('warn-amber', 'warn-red');
     if (inc > 0) {
-      if (rem < inc * 0.05) {
-        remCard.classList.add('warn-red');
-      } else if (rem < inc * 0.10) {
-        remCard.classList.add('warn-amber');
-      }
+      if (rem < inc * 0.05) remCard.classList.add('warn-red');
+      else if (rem < inc * 0.10) remCard.classList.add('warn-amber');
     }
   }
 
@@ -1936,9 +2038,7 @@
       let dayExp = 0;
       items.forEach(it => {
         const c = String(it.c || '').trim().toUpperCase();
-        if (c !== incLabel && !savLabels.includes(c)) {
-          dayExp += Number(it.a || 0);
-        }
+        if (c !== incLabel && !savLabels.includes(c)) dayExp += Number(it.a || 0);
       });
 
       const groupEl = document.createElement('div');
@@ -2004,7 +2104,7 @@
     });
   }
 
-  /* ==================== BUDGET VIEW: DONUT CHART + COMPACT CHIPS + UNIFIED LIST ==================== */
+  /* ==================== BUDGET VIEW ==================== */
   function getExpenseBreakdown() {
     const list = getFilteredTxByRange();
     const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
@@ -2059,9 +2159,7 @@
     const activeCat = items.some(it => it.cat === state.selectedChartCat) ? state.selectedChartCat : null;
     const activeItem = activeCat ? items.find(it => it.cat === activeCat) : null;
 
-    const r = 68;
-    const cx = 88;
-    const cy = 88;
+    const r = 68, cx = 88, cy = 88;
     const circumference = 2 * Math.PI * r;
     const gap = items.length > 1 ? 3.5 : 0;
     let offset = 0;
@@ -2082,9 +2180,7 @@
     const centerPct = activeItem
       ? (activeItem.pct >= 10 ? Math.round(activeItem.pct) + '%' : activeItem.pct.toFixed(1).replace('.', ',') + '%')
       : `${items.length} kategori`;
-    const centerPctStyle = activeItem
-      ? `background:${activeItem.style.bg}; color:${activeItem.style.text};`
-      : '';
+    const centerPctStyle = activeItem ? `background:${activeItem.style.bg}; color:${activeItem.style.text};` : '';
 
     const chips = items.map(it => {
       const pctStr = it.pct >= 10 ? Math.round(it.pct) + '%' : it.pct.toFixed(1).replace('.', ',') + '%';
@@ -2194,13 +2290,263 @@
       });
     }
 
-    // Interaksi ketuk donut / chip / kartu budget untuk fokus kategori
     wrap.querySelectorAll('[data-chart-cat]').forEach(el => {
       el.addEventListener('click', () => {
         const clicked = el.getAttribute('data-chart-cat');
         state.selectedChartCat = (state.selectedChartCat === clicked) ? null : clicked;
         renderBudgetView();
       });
+    });
+  }
+
+  /* ==================== JADWAL PEMBAYARAN BULANAN ==================== */
+  function getEffectivePayday(year, monthIndex) {
+    // Gajian tgl 15; jika Sabtu (6) atau Minggu (0), maju ke hari kerja terdekat (Jumat)
+    const d = new Date(year, monthIndex, 15, 12, 0, 0);
+    if (d.getDay() === 6) d.setDate(14);      // Sabtu -> Jumat 14
+    else if (d.getDay() === 0) d.setDate(13); // Minggu -> Jumat 13
+    return d;
+  }
+
+  function getFirstFridayAfter(dateObj) {
+    const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 12, 0, 0);
+    // Jumat berikutnya setelah gajian (jika gajian tepat Jumat, ambil Jumat berikutnya atau hari Jumat yang sama -> di sini jika sudah Jumat kita maju 7 hari agar benar-benar "setelah gajian")
+    const diff = (5 - d.getDay() + 7) % 7;
+    d.setDate(d.getDate() + (diff === 0 ? 7 : diff));
+    return d;
+  }
+
+  function computeMonthlySchedule() {
+    const range = getActiveDateRange();
+    const startDt = parseYmd(range.start);
+    const y = startDt.getFullYear();
+    const m = startDt.getMonth();
+    const periodKey = `${y}-${String(m + 1).padStart(2, '0')}`;
+
+    const payday = getEffectivePayday(y, m);
+    const fridayAfterPayday = getFirstFridayAfter(payday);
+    const kosDate = new Date(y, m, 15, 12, 0, 0);
+    const ccDate = new Date(y, m, 17, 12, 0, 0);
+    const wifiDate = new Date(y, m + 1, 2, 12, 0, 0);
+
+    const sheetObj = resolveSheetForRange(range);
+    const findBudgetPlan = (catName) => {
+      if (!sheetObj || !sheetObj.sum) return 0;
+      const hit = sheetObj.sum.find(s => String(s.c || '').trim().toLowerCase() === catName.toLowerCase());
+      return hit ? Number(hit.plan || 0) : 0;
+    };
+
+    const items = [
+      {
+        id: 'kos',
+        title: 'Bayar Kos',
+        category: 'Housing',
+        dueDate: kosDate,
+        rule: 'Setiap tanggal 15 tiap bulan',
+        defaultAmt: 1600000,
+        matchKeys: ['kos', 'kost', 'housing']
+      },
+      {
+        id: 'cc',
+        title: 'Credit Card',
+        category: 'OBLIGATION',
+        dueDate: ccDate,
+        rule: 'Setiap tanggal 17 tiap bulan',
+        defaultAmt: findBudgetPlan('OBLIGATION') || 0,
+        matchKeys: ['credit', 'cc', 'kartu kredit', 'obligation', 'tagihan']
+      },
+      {
+        id: 'syukur',
+        title: 'Ucapan Syukur Gereja',
+        category: 'RELIGION',
+        dueDate: fridayAfterPayday,
+        rule: `Jumat setelah gajian (${fmtDayName(payday)}, ${fmtDateShort(toYmd(payday))})`,
+        defaultAmt: findBudgetPlan('RELIGION') || 0,
+        matchKeys: ['syukur', 'gereja', 'persepuluhan', 'religion']
+      },
+      {
+        id: 'wifi',
+        title: 'Internet / WiFi Rumah',
+        category: 'Etc',
+        dueDate: wifiDate,
+        rule: 'Setiap tanggal 2 tiap bulan',
+        defaultAmt: 0,
+        matchKeys: ['wifi', 'internet', 'indihome', 'biznet', 'firstmedia', 'myrepublic']
+      }
+    ];
+
+    const txInPeriod = getFilteredTxByRange();
+    const today = new Date();
+    const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0, 0);
+
+    items.forEach(it => {
+      const savedKey = `${periodKey}|${it.id}`;
+      const manualAmt = state.scheduleCustomAmounts[it.id];
+
+      // Cek apakah sudah ada transaksi yang cocok di periode aktif
+      const matchedTx = txInPeriod.find(t => {
+        const catMatch = String(t.c || '').trim().toLowerCase() === it.category.toLowerCase();
+        const noteLow = String(t.n || '').toLowerCase();
+        const keyMatch = it.matchKeys.some(k => noteLow.includes(k));
+        if (it.id === 'kos') return catMatch && (keyMatch || Number(t.a) === 1600000);
+        if (it.id === 'wifi') return keyMatch;
+        return catMatch && keyMatch;
+      });
+
+      it.matchedTx = matchedTx || null;
+      it.isPaid = !!matchedTx || !!state.scheduleManualPaid[savedKey];
+      it.amount = matchedTx
+        ? Number(matchedTx.a || 0)
+        : (manualAmt !== undefined ? Number(manualAmt) : Number(it.defaultAmt || 0));
+
+      const diffMs = it.dueDate.getTime() - todayMid.getTime();
+      it.daysLeft = Math.round(diffMs / 86400000);
+      it.periodKey = periodKey;
+      it.savedKey = savedKey;
+    });
+
+    items.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+    return { items, payday, periodKey, sheetName: sheetObj ? sheetObj.name : range.label };
+  }
+
+  function renderScheduleView() {
+    const wrap = document.getElementById('viewSchedule');
+    const { items, payday, sheetName } = computeMonthlySchedule();
+
+    let totalDue = 0, totalPaid = 0, paidCount = 0;
+    items.forEach(it => {
+      totalDue += Number(it.amount || 0);
+      if (it.isPaid) {
+        totalPaid += Number(it.amount || 0);
+        paidCount += 1;
+      }
+    });
+    const remaining = Math.max(0, totalDue - totalPaid);
+    const pctDone = items.length > 0 ? Math.round((paidCount / items.length) * 100) : 0;
+
+    const monthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+    let html = `
+      <div class="sched-hero">
+        <div class="sched-hero-top">
+          <div class="sched-hero-title">Jadwal Tagihan • ${escapeHtml(sheetName)}</div>
+          <span class="sched-payday-pill">💵 Gajian ${fmtDateShort(toYmd(payday))}</span>
+        </div>
+        <div class="sched-hero-stats">
+          <div class="sched-stat">
+            <div class="s-lbl">Total Tagihan</div>
+            <div class="s-val">${rpShortAmt(totalDue)}</div>
+          </div>
+          <div class="sched-stat">
+            <div class="s-lbl">Sudah Lunas</div>
+            <div class="s-val" style="color:#6ee7b7;">${paidCount}/${items.length} (${rpShortAmt(totalPaid)})</div>
+          </div>
+          <div class="sched-stat">
+            <div class="s-lbl">Belum Bayar</div>
+            <div class="s-val" style="color:#fca5a5;">${rpShortAmt(remaining)}</div>
+          </div>
+        </div>
+        <div class="sched-progress-bar">
+          <div class="sched-progress-fill" style="width:${pctDone}%;"></div>
+        </div>
+      </div>
+    `;
+
+    items.forEach(it => {
+      const st = getCatStyle(it.category);
+      const dNum = it.dueDate.getDate();
+      const dMon = monthsShort[it.dueDate.getMonth()];
+
+      let badgeCls = 'soon';
+      let badgeTxt = `H-${it.daysLeft}`;
+      if (it.isPaid) {
+        badgeCls = 'paid';
+        badgeTxt = 'Lunas ✓';
+      } else if (it.daysLeft === 0) {
+        badgeCls = 'today';
+        badgeTxt = 'Hari Ini';
+      } else if (it.daysLeft < 0) {
+        badgeCls = 'overdue';
+        badgeTxt = `Lewat ${Math.abs(it.daysLeft)} hr`;
+      }
+
+      const cardCls = `sched-card${it.isPaid ? ' paid' : (it.daysLeft < 0 ? ' overdue' : '')}`;
+
+      html += `
+        <div class="${cardCls}">
+          <div class="sched-card-top">
+            <div class="sched-date-box" style="background:${st.bg}; color:${st.text};">
+              <span class="d-num">${dNum}</span>
+              <span class="d-mon">${dMon}</span>
+            </div>
+            <div class="sched-main">
+              <div class="sched-title-row">
+                <span style="font-size:15px;">${st.icon}</span>
+                <span class="sched-title">${escapeHtml(it.title)}</span>
+              </div>
+              <div class="sched-rule">${escapeHtml(it.rule)}</div>
+              <div style="margin-top:4px;">
+                <span class="cat-badge" style="background:${st.bg}; color:${st.text};">${escapeHtml(it.category)}</span>
+              </div>
+            </div>
+            <div class="sched-amt-col">
+              <div class="sched-amt">${it.amount > 0 ? rp(it.amount) : 'Atur Rp'}</div>
+              <span class="sched-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+          </div>
+          <div class="sched-actions">
+            <button type="button" class="sched-btn" data-sched-edit="${it.id}">✏️ Nominal</button>
+            <button type="button" class="sched-btn ${it.isPaid ? 'done' : ''}" data-sched-toggle="${it.savedKey}">
+              ${it.isPaid ? '✅ Sudah Lunas' : '☑️ Tandai Lunas'}
+            </button>
+            ${!it.isPaid ? `<button type="button" class="sched-btn primary" data-sched-pay="${it.id}">+ Catat</button>` : ''}
+          </div>
+        </div>
+      `;
+    });
+
+    wrap.innerHTML = html;
+
+    // Bind tombol edit nominal default
+    wrap.querySelectorAll('[data-sched-edit]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.schedEdit;
+        const target = items.find(x => x.id === id);
+        if (!target) return;
+        const val = prompt(`Masukkan nominal default untuk ${target.title} (angka saja):`, target.amount || '');
+        if (val === null) return;
+        const num = Number(val.replace(/[^\d]/g, ''));
+        state.scheduleCustomAmounts[id] = num;
+        localStorage.setItem('duitku_sched_amounts', JSON.stringify(state.scheduleCustomAmounts));
+        renderScheduleView();
+        toast(`Nominal ${target.title} diperbarui.`);
+      };
+    });
+
+    // Bind tombol tandai lunas manual
+    wrap.querySelectorAll('[data-sched-toggle]').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.dataset.schedToggle;
+        state.scheduleManualPaid[key] = !state.scheduleManualPaid[key];
+        localStorage.setItem('duitku_sched_paid', JSON.stringify(state.scheduleManualPaid));
+        renderScheduleView();
+      };
+    });
+
+    // Bind tombol + Catat (buka modal tambah transaksi terisi otomatis)
+    wrap.querySelectorAll('[data-sched-pay]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.schedPay;
+        const target = items.find(x => x.id === id);
+        if (!target) return;
+        openTxModal(null);
+        document.getElementById('fAmount').value = target.amount > 0 ? Number(target.amount).toLocaleString('id-ID') : '';
+        document.getElementById('fNote').value = target.title;
+        document.getElementById('fDate').value = toYmd(target.dueDate);
+        state.selectedCat = target.category;
+        autoSelectSheetByDate(toYmd(target.dueDate));
+        renderCategoryPills();
+      };
     });
   }
 
@@ -2217,9 +2563,7 @@
     photos.forEach(t => {
       const catLabel = String(t.c || 'Lainnya').trim();
       const key = catLabel.toLowerCase();
-      if (!groupMap.has(key)) {
-        groupMap.set(key, { category: catLabel, items: [], totalAmount: 0 });
-      }
+      if (!groupMap.has(key)) groupMap.set(key, { category: catLabel, items: [], totalAmount: 0 });
       const g = groupMap.get(key);
       g.items.push(t);
       g.totalAmount += Number(t.a || 0);
@@ -2260,8 +2604,7 @@
   function openCategoryAlbum(group) {
     const st = getCatStyle(group.category);
     document.getElementById('albumTitle').textContent = `${st.icon} ${group.category}`;
-    document.getElementById('albumSubInfo').textContent =
-      `${group.items.length} foto bukti transaksi • Total ${rp(group.totalAmount)}`;
+    document.getElementById('albumSubInfo').textContent = `${group.items.length} foto bukti transaksi • Total ${rp(group.totalAmount)}`;
 
     const listEl = document.getElementById('albumList');
     listEl.innerHTML = group.items.map(t => {
@@ -2285,22 +2628,18 @@
     document.getElementById('albumModal').classList.add('open');
   }
 
-  /* ==================== FORM MODAL (KHUSUS PENGELUARAN) ==================== */
+  /* ==================== FORM MODAL ==================== */
   function renderCategoryPills() {
     const grid = document.getElementById('catGrid');
     const targetSheetName = document.getElementById('fSheet').value;
     const sheetObj = state.sheets.find(s => s.name === targetSheetName);
     const sumMap = {};
     if (sheetObj && sheetObj.sum) {
-      sheetObj.sum.forEach(s => {
-        sumMap[String(s.c || '').trim().toLowerCase()] = s;
-      });
+      sheetObj.sum.forEach(s => { sumMap[String(s.c || '').trim().toLowerCase()] = s; });
     }
 
     const catsToShow = state.cats.filter(c => c.trim().toUpperCase() !== (state.cfg.incomeLabel || 'INCOME').toUpperCase());
-    if (!state.selectedCat && catsToShow.length) {
-      state.selectedCat = catsToShow[0];
-    }
+    if (!state.selectedCat && catsToShow.length) state.selectedCat = catsToShow[0];
 
     grid.innerHTML = '';
     catsToShow.forEach(cat => {
@@ -2341,9 +2680,7 @@
   function autoSelectSheetByDate(ymd) {
     const sel = document.getElementById('fSheet');
     const hit = resolveSheetForRange({ start: ymd, end: ymd });
-    if (hit && Array.from(sel.options).some(o => o.value === hit.name)) {
-      sel.value = hit.name;
-    }
+    if (hit && Array.from(sel.options).some(o => o.value === hit.name)) sel.value = hit.name;
   }
 
   function openTxModal(tx = null) {
@@ -2370,7 +2707,6 @@
       document.getElementById('fDate').value = tx.d || toYmd(new Date());
       selSheet.value = tx.s || (state.sheets[0] ? state.sheets[0].name : '');
       state.selectedCat = tx.c || state.cats[0];
-
       if (tx.doc) {
         document.getElementById('existingDocWrap').style.display = 'block';
         document.getElementById('existingDocLink').href = tx.doc;
@@ -2419,12 +2755,10 @@
 
     const afterLeft = currentLeft - Number(amount || 0);
     const pctAfter = (afterLeft / plan) * 100;
-
     if (pctAfter > 10) return null;
 
-    const level = pctAfter < 5 ? 'red' : 'amber';
     return {
-      level,
+      level: pctAfter < 5 ? 'red' : 'amber',
       category: sumInfo.c || catName,
       plan,
       currentLeft,
@@ -2439,7 +2773,6 @@
       const modal = document.getElementById('warnModal');
       const card = document.getElementById('warnCard');
       const isRed = info.level === 'red';
-
       card.classList.remove('amber', 'red');
       card.classList.add(isRed ? 'red' : 'amber');
 
@@ -2447,18 +2780,12 @@
         ? `${info.pctAfter.toFixed(1).replace(/\.0$/, '')}%`
         : `${Math.max(0, Math.round(info.pctAfter))}%`;
 
-      if (isRed) {
-        document.getElementById('warnTitle').textContent = info.afterLeft < 0
-          ? 'Budget Melebihi Batas!'
-          : 'Budget Kritis (Sisa < 5%)';
-        document.getElementById('warnDesc').innerHTML = info.afterLeft < 0
-          ? `Apakah kamu yakin? Transaksi ini membuat budget <b>${escapeHtml(info.category)}</b> minus (${pctDisplay}). Tolong pertimbangkan kembali ya!`
-          : `Apakah kamu yakin? Budget <b>${escapeHtml(info.category)}</b> sudah sangat kritis (tinggal <b>${pctDisplay}</b> lagi). Tolong lebih hemat &amp; wise ya!`;
-      } else {
-        document.getElementById('warnTitle').textContent = 'Budget Makin Tipis (Sisa < 10%)';
-        document.getElementById('warnDesc').innerHTML =
-          `Apakah kamu yakin? Budget <b>${escapeHtml(info.category)}</b> sudah semakin menipis (tinggal <b>${pctDisplay}</b> lagi). Tolong lebih hemat &amp; wise ya!`;
-      }
+      document.getElementById('warnTitle').textContent = isRed
+        ? (info.afterLeft < 0 ? 'Budget Melebihi Batas!' : 'Budget Kritis (Sisa < 5%)')
+        : 'Budget Makin Tipis (Sisa < 10%)';
+      document.getElementById('warnDesc').innerHTML = isRed && info.afterLeft < 0
+        ? `Apakah kamu yakin? Transaksi ini membuat budget <b>${escapeHtml(info.category)}</b> minus (${pctDisplay}). Tolong pertimbangkan kembali ya!`
+        : `Apakah kamu yakin? Budget <b>${escapeHtml(info.category)}</b> tinggal <b>${pctDisplay}</b> lagi. Tolong lebih hemat &amp; wise ya!`;
 
       document.getElementById('warnBudgetLbl').textContent = `Budget ${info.category}`;
       document.getElementById('warnBudgetVal').textContent = rpNoSpace(info.plan);
@@ -2466,18 +2793,16 @@
       document.getElementById('warnTxVal').textContent = `-${rpNoSpace(info.amount)}`;
       document.getElementById('warnAfterVal').textContent = `${rpNoSpace(info.afterLeft)} (${pctDisplay})`;
 
+      const btnCancel = document.getElementById('btnWarnCancel');
+      const btnConfirm = document.getElementById('btnWarnConfirm');
       const cleanup = (result) => {
         modal.classList.remove('open');
         btnCancel.onclick = null;
         btnConfirm.onclick = null;
         resolve(result);
       };
-
-      const btnCancel = document.getElementById('btnWarnCancel');
-      const btnConfirm = document.getElementById('btnWarnConfirm');
       btnCancel.onclick = () => cleanup(false);
       btnConfirm.onclick = () => cleanup(true);
-
       modal.classList.add('open');
     });
   }
@@ -2636,6 +2961,7 @@
       const tab = btn.dataset.tab;
       document.getElementById('viewTx').style.display = tab === 'tx' ? 'block' : 'none';
       document.getElementById('viewBudget').style.display = tab === 'budget' ? 'block' : 'none';
+      document.getElementById('viewSchedule').style.display = tab === 'schedule' ? 'block' : 'none';
       document.getElementById('viewGallery').style.display = tab === 'gallery' ? 'block' : 'none';
     };
   });
@@ -2653,9 +2979,7 @@
 
   function updatePinDots() {
     const dots = document.querySelectorAll('#pinDots .pin-dot');
-    dots.forEach((d, idx) => {
-      d.classList.toggle('filled', idx < pinState.buffer.length);
-    });
+    dots.forEach((d, idx) => d.classList.toggle('filled', idx < pinState.buffer.length));
   }
 
   function showLockScreen() {
@@ -2663,7 +2987,6 @@
     pinState.setupFirstPin = '';
     document.getElementById('lockErr').textContent = '';
     updatePinDots();
-
     if (!pinState.savedPin) {
       document.getElementById('lockIcon').textContent = '🛡️';
       document.getElementById('lockTitle').textContent = 'Buat PIN Keamanan';
@@ -2683,12 +3006,8 @@
     pinState.setupFirstPin = '';
     updatePinDots();
     document.getElementById('lockScreen').classList.add('unlocked');
-    if (state.url && state.key) {
-      loadData(false);
-    } else {
-      renderAll();
-      openCfgModal();
-    }
+    if (state.url && state.key) loadData(false);
+    else { renderAll(); openCfgModal(); }
   }
 
   function handlePinDigit(num) {
@@ -2706,31 +3025,27 @@
             updatePinDots();
             document.getElementById('lockTitle').textContent = 'Konfirmasi PIN Baru';
             document.getElementById('lockSub').textContent = 'Masukkan ulang 4 angka PIN yang sama';
+          } else if (pinState.buffer === pinState.setupFirstPin) {
+            pinState.savedPin = pinState.buffer;
+            localStorage.setItem('duitku_pin', pinState.savedPin);
+            toast('PIN 4 angka berhasil dibuat');
+            unlockApp();
           } else {
-            if (pinState.buffer === pinState.setupFirstPin) {
-              pinState.savedPin = pinState.buffer;
-              localStorage.setItem('duitku_pin', pinState.savedPin);
-              toast('PIN 4 angka berhasil dibuat');
-              unlockApp();
-            } else {
-              const dotsEl = document.getElementById('pinDots');
-              dotsEl.classList.remove('shake');
-              void dotsEl.offsetWidth;
-              dotsEl.classList.add('shake');
-              document.getElementById('lockErr').textContent = 'PIN tidak cocok, ulangi dari awal';
-              pinState.setupFirstPin = '';
-              pinState.buffer = '';
-              updatePinDots();
-              document.getElementById('lockTitle').textContent = 'Buat PIN Keamanan';
-              document.getElementById('lockSub').textContent = 'Buat 4 angka PIN untuk mengunci akses aplikasi Duitku';
-            }
+            const dotsEl = document.getElementById('pinDots');
+            dotsEl.classList.remove('shake');
+            void dotsEl.offsetWidth;
+            dotsEl.classList.add('shake');
+            document.getElementById('lockErr').textContent = 'PIN tidak cocok, ulangi dari awal';
+            pinState.setupFirstPin = '';
+            pinState.buffer = '';
+            updatePinDots();
+            document.getElementById('lockTitle').textContent = 'Buat PIN Keamanan';
+            document.getElementById('lockSub').textContent = 'Buat 4 angka PIN untuk mengunci akses aplikasi Duitku';
           }
           return;
         }
-
-        if (pinState.buffer === pinState.savedPin) {
-          unlockApp();
-        } else {
+        if (pinState.buffer === pinState.savedPin) unlockApp();
+        else {
           const dotsEl = document.getElementById('pinDots');
           dotsEl.classList.remove('shake');
           void dotsEl.offsetWidth;
@@ -2746,14 +3061,9 @@
   document.querySelectorAll('#lockKeypad .key-btn[data-num]').forEach(btn => {
     btn.onclick = () => handlePinDigit(btn.dataset.num);
   });
-
   document.getElementById('btnPinDel').onclick = () => {
-    if (pinState.buffer.length > 0) {
-      pinState.buffer = pinState.buffer.slice(0, -1);
-      updatePinDots();
-    }
+    if (pinState.buffer.length > 0) { pinState.buffer = pinState.buffer.slice(0, -1); updatePinDots(); }
   };
-
   document.getElementById('btnPinReset').onclick = () => {
     const savedKey = localStorage.getItem('duitku_key') || '';
     if (!savedKey) {
@@ -2770,22 +3080,14 @@
       localStorage.removeItem('duitku_pin');
       pinState.savedPin = '';
       showLockScreen();
-    } else {
-      document.getElementById('lockErr').textContent = 'APP_KEY salah, gagal reset PIN';
-    }
+    } else document.getElementById('lockErr').textContent = 'APP_KEY salah, gagal reset PIN';
   };
-
-  document.getElementById('btnLockNow').onclick = () => {
-    showLockScreen();
-  };
+  document.getElementById('btnLockNow').onclick = () => showLockScreen();
 
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      hiddenAt = Date.now();
-    } else if (hiddenAt && (Date.now() - hiddenAt > 60000) && pinState.savedPin) {
-      showLockScreen();
-    }
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && (Date.now() - hiddenAt > 60000) && pinState.savedPin) showLockScreen();
   });
 
   function openCfgModal() {
@@ -2801,9 +3103,7 @@
   });
   document.getElementById('btnSaveCfg').onclick = () => {
     const newPin = document.getElementById('cfgPin').value.trim();
-    if (newPin && !/^\d{4}$/.test(newPin)) {
-      return toast('PIN harus tepat 4 angka.');
-    }
+    if (newPin && !/^\d{4}$/.test(newPin)) return toast('PIN harus tepat 4 angka.');
     state.url = document.getElementById('cfgUrl').value.trim();
     state.key = document.getElementById('cfgKey').value.trim();
     localStorage.setItem('duitku_url', state.url);

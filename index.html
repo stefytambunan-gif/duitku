@@ -248,13 +248,13 @@
     .tx-item:last-child { border-bottom: none; }
     .tx-item:active { background: #f8f9fd; }
 
-    /* DATE GROUP HEADER */
+    /* DATE GROUP HEADER (DROPDOWN) */
     .tx-date-header {
       background: #f3f4fa;
       color: var(--muted);
       font-size: 11.5px;
       font-weight: 800;
-      padding: 8px 14px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -263,9 +263,39 @@
       top: 0;
       z-index: 2;
       letter-spacing: 0.2px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
     }
+    .tx-date-header:active { background: #e9ecf6; }
     .tx-date-header:not(:first-child) {
       border-top: 1px solid var(--border);
+    }
+    .tx-date-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tx-date-arrow {
+      display: inline-block;
+      font-size: 11px;
+      transition: transform 0.18s ease;
+    }
+    .tx-date-group.collapsed .tx-date-arrow {
+      transform: rotate(-90deg);
+    }
+    .tx-date-items {
+      display: block;
+    }
+    .tx-date-group.collapsed .tx-date-items {
+      display: none;
+    }
+    .tx-date-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .tx-ico {
@@ -318,7 +348,102 @@
       font-weight: 600;
     }
 
-    /* BUDGET VIEW */
+    /* BUDGET VIEW + DIAGRAM PERSENTASE PENGELUARAN */
+    .exp-chart-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 15px 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(24,26,37,0.04);
+    }
+    .exp-chart-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .exp-chart-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .exp-donut-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      flex-shrink: 0;
+    }
+    .exp-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .exp-donut-center small {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .exp-donut-center b {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 1px;
+    }
+    .exp-legend {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .exp-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .exp-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .exp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .exp-leg-name {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exp-leg-pct {
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .exp-leg-amt {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .budget-period-note {
       font-size: 12px;
       font-weight: 700;
@@ -1028,7 +1153,6 @@
       background: rgba(255,255,255,0.14);
     }
 
-
     /* SISA DANA TERKINI CARD */
     .rem-fund-card {
       background: var(--card);
@@ -1053,7 +1177,6 @@
       font-weight: 800;
       color: var(--text);
     }
-    /* Amber warning (< 10% pemasukan awal) - hanya warna tanpa tulisan tambahan */
     .rem-fund-card.warn-amber {
       background: #fffbeb;
       border-color: #f59e0b;
@@ -1064,7 +1187,6 @@
     .rem-fund-card.warn-amber .rem-val {
       color: #d97706;
     }
-    /* Red warning (< 5% pemasukan awal) - hanya warna tanpa tulisan tambahan */
     .rem-fund-card.warn-red {
       background: #fef2f2;
       border-color: #ef4444;
@@ -1075,7 +1197,6 @@
     .rem-fund-card.warn-red .rem-val {
       color: #dc2626;
     }
-
   </style>
 </head>
 <body>
@@ -1107,7 +1228,6 @@
       <button type="button" class="key-btn ghost" id="btnPinDel" title="Hapus">⌫</button>
     </div>
   </div>
-
 
   <!-- TOPBAR -->
   <div class="topbar">
@@ -1393,7 +1513,8 @@
     editTx: null,
     formType: 'expense',
     selectedCat: '',
-    photoPayload: null
+    photoPayload: null,
+    collapsedDates: {}
   };
 
   /* ==================== DATE HELPERS ==================== */
@@ -1419,7 +1540,6 @@
     return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
 
-  /* Rentang default Custom: selalu mulai tanggal 15 tiap bulan (tgl 15 bulan berjalan s/d tgl 14 bulan berikutnya) */
   function getDefaultCustomRange(refDate = new Date()) {
     const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 12, 0, 0);
     let y = d.getFullYear();
@@ -1479,7 +1599,6 @@
     };
   }
 
-  /* Pemetaan rentang tanggal ke Sheet Bulanan (mulai tanggal 15 tiap bulan: 15 Des - 14 Jan -> Sheet Dec) */
   function resolveSheetForRange(range) {
     const startDate = parseYmd(range.start);
     const startDay = Number(state.cfg.periodStartDay || 15);
@@ -1527,6 +1646,13 @@
     return (neg ? 'Over -Rp ' : 'Sisa Rp ') + str;
   }
 
+  function rpShortAmt(n) {
+    const abs = Math.abs(Number(n || 0));
+    if (abs >= 1000000) return (abs / 1000000).toFixed(abs % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt';
+    if (abs >= 1000) return Math.round(abs / 1000) + 'rb';
+    return abs.toLocaleString('id-ID');
+  }
+
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
@@ -1554,7 +1680,8 @@
   async function loadData(showMsg = false) {
     try {
       const data = await apiPost({ action: 'list' });
-      state.tx = data.tx || [];
+      // Hapus automasi pemasukan otomatis dari sel sheet (cell|...)
+      state.tx = (data.tx || []).filter(t => !String(t.id || '').startsWith('cell|'));
       state.sheets = data.sheets || [];
       if (data.cats && data.cats.length) state.cats = data.cats.map(c => c.trim());
       if (data.cfg) state.cfg = data.cfg;
@@ -1562,9 +1689,8 @@
       if (!state._initialized) {
         state._initialized = true;
         let ref = new Date();
-        const nonCellTx = state.tx.filter(t => !String(t.id || '').startsWith('cell|'));
-        if (nonCellTx.length) {
-          const latestTx = [...nonCellTx].sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+        if (state.tx.length) {
+          const latestTx = [...state.tx].sort((a, b) => (a.d < b.d ? 1 : -1))[0];
           if (latestTx && latestTx.d) {
             ref = parseYmd(latestTx.d);
             state.cursorDate = ref;
@@ -1585,21 +1711,17 @@
     }
   }
 
-  /* ==================== RENDER UI (TERISOLASI PER SHEET BULANAN) ==================== */
+  /* ==================== RENDER UI ==================== */
   function getFilteredTxByRange() {
     const range = getActiveDateRange();
     const targetSheet = resolveSheetForRange(range);
     const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
 
     return state.tx.filter(t => {
-      const isCellIncome = String(t.id || '').startsWith('cell|');
+      // Pastikan tidak ada automasi cell income yang masuk
+      if (String(t.id || '').startsWith('cell|')) return false;
+
       const isIncomeCat = String(t.c || '').trim().toUpperCase() === incLabel;
-
-      if (isCellIncome) {
-        if (targetSheet) return t.s === targetSheet.name;
-        return t.d >= range.start && t.d <= range.end;
-      }
-
       if (isIncomeCat && targetSheet && (state.filterMode === 'monthly' || state.filterMode === 'custom')) {
         if (t.s && t.s !== targetSheet.name) return false;
       }
@@ -1703,7 +1825,7 @@
     }
 
     // Urutkan dari tanggal terbaru ke paling lama.
-    // Jika tanggal sama, transaksi yang paling baru diinput (nomor baris sheet lebih besar) ditaruh di atas.
+    // Jika tanggal sama, baris yang paling baru diinput (nomor baris lebih besar) di atas.
     filtered.sort((a, b) => {
       const da = String(a.d || '');
       const db = String(b.d || '');
@@ -1735,10 +1857,39 @@
         else if (dateKey === yesterdayStr) label = `Kemarin • ${fmtDateShort(dateKey)}`;
       }
 
+      // Hitung total pengeluaran hari tersebut untuk ditampilkan di header
+      let dayExp = 0;
+      items.forEach(it => {
+        const c = String(it.c || '').trim().toUpperCase();
+        if (c !== incLabel && !savLabels.includes(c)) {
+          dayExp += Number(it.a || 0);
+        }
+      });
+
+      const groupEl = document.createElement('div');
+      const isCollapsed = !!state.collapsedDates[dateKey];
+      groupEl.className = 'tx-date-group' + (isCollapsed ? ' collapsed' : '');
+
       const header = document.createElement('div');
       header.className = 'tx-date-header';
-      header.innerHTML = `<span>${escapeHtml(label)}</span><span>${items.length} transaksi</span>`;
-      wrap.appendChild(header);
+      header.innerHTML = `
+        <span class="tx-date-left">
+          <span class="tx-date-arrow">▾</span>
+          <span>${escapeHtml(label)}</span>
+        </span>
+        <span class="tx-date-right">
+          ${dayExp > 0 ? `<span>${rp(dayExp)}</span><span>•</span>` : ''}
+          <span>${items.length}x</span>
+        </span>
+      `;
+      header.onclick = () => {
+        state.collapsedDates[dateKey] = !state.collapsedDates[dateKey];
+        groupEl.classList.toggle('collapsed', state.collapsedDates[dateKey]);
+      };
+      groupEl.appendChild(header);
+
+      const itemsWrap = document.createElement('div');
+      itemsWrap.className = 'tx-date-items';
 
       items.forEach(t => {
         const st = getCatStyle(t.c);
@@ -1763,16 +1914,103 @@
             ${t.doc ? '<span class="doc-tag">📎 Bukti</span>' : ''}
           </div>
         `;
-        item.onclick = () => {
-          if (String(t.id).startsWith('cell|')) {
-            toast(`Pemasukan ini diambil dari sel Monthly Income pada sheet ${t.s}.`);
-            return;
-          }
-          openTxModal(t);
-        };
-        wrap.appendChild(item);
+        item.onclick = () => openTxModal(t);
+        itemsWrap.appendChild(item);
       });
+
+      groupEl.appendChild(itemsWrap);
+      wrap.appendChild(groupEl);
     });
+  }
+
+  /* ==================== BUDGET VIEW + DIAGRAM PERSENTASE PENGELUARAN ==================== */
+  function buildExpenseChartHtml() {
+    const list = getFilteredTxByRange();
+    const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
+    const savLabels = (state.cfg.savingLabels || ['SAVING']).map(x => x.toUpperCase());
+
+    const map = new Map();
+    let totalExp = 0;
+    list.forEach(t => {
+      const cat = String(t.c || 'Etc').trim();
+      const upper = cat.toUpperCase();
+      if (upper === incLabel || savLabels.includes(upper)) return;
+      const amt = Number(t.a || 0);
+      if (amt <= 0) return;
+      totalExp += amt;
+      map.set(cat, (map.get(cat) || 0) + amt);
+    });
+
+    if (totalExp <= 0) {
+      return `
+        <div class="exp-chart-card">
+          <div class="exp-chart-title"><span>Diagram Pengeluaran</span></div>
+          <div style="font-size:12.5px; color:var(--muted); text-align:center; padding:12px 0;">
+            Belum ada pengeluaran pada rentang waktu ini.
+          </div>
+        </div>
+      `;
+    }
+
+    const items = Array.from(map.entries())
+      .map(([cat, amt]) => ({
+        cat,
+        amt,
+        pct: (amt / totalExp) * 100,
+        style: getCatStyle(cat)
+      }))
+      .sort((a, b) => b.amt - a.amt);
+
+    // SVG Donut chart
+    const r = 44;
+    const cx = 58;
+    const cy = 58;
+    const circumference = 2 * Math.PI * r;
+    let offset = 0;
+    const segments = items.map(it => {
+      const dash = (it.amt / totalExp) * circumference;
+      const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.style.accent}" stroke-width="18" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+      offset += dash;
+      return seg;
+    }).join('');
+
+    const legend = items.map(it => {
+      const pctStr = it.pct >= 10 ? Math.round(it.pct) + '%' : it.pct.toFixed(1).replace('.', ',') + '%';
+      return `
+        <div class="exp-legend-row">
+          <div class="exp-legend-left">
+            <span class="exp-dot" style="background:${it.style.accent};"></span>
+            <span class="exp-leg-name">${escapeHtml(it.cat)}</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="exp-leg-pct">${pctStr}</span>
+            <div class="exp-leg-amt">${rp(it.amt)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="exp-chart-card">
+        <div class="exp-chart-title">
+          <span>Persentase Pengeluaran</span>
+          <span style="font-size:11.5px; color:var(--muted); font-weight:700;">${items.length} kategori</span>
+        </div>
+        <div class="exp-chart-body">
+          <div class="exp-donut-wrap">
+            <svg width="116" height="116" viewBox="0 0 116 116">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#eef1f7" stroke-width="18" />
+              ${segments}
+            </svg>
+            <div class="exp-donut-center">
+              <small>Total</small>
+              <b>${rpShortAmt(totalExp)}</b>
+            </div>
+          </div>
+          <div class="exp-legend">${legend}</div>
+        </div>
+      </div>
+    `;
   }
 
   function renderBudgetView() {
@@ -1781,15 +2019,19 @@
     const sheetObj = resolveSheetForRange(range);
     const sums = (sheetObj && sheetObj.sum) ? sheetObj.sum : [];
 
+    let html = buildExpenseChartHtml();
+
     if (!sums.length) {
-      wrap.innerHTML = '<div class="empty">Ringkasan budget belum ditemukan pada periode sheet ini.</div>';
+      wrap.innerHTML = html + '<div class="empty">Ringkasan budget belum ditemukan pada periode sheet ini.</div>';
       return;
     }
 
-    wrap.innerHTML = `<div class="budget-period-note">
+    html += `<div class="budget-period-note">
       <span>Periode Sheet: <b>${escapeHtml(sheetObj.name)}</b></span>
       <span>Sisa Budget</span>
     </div>`;
+
+    wrap.innerHTML = html;
 
     sums.forEach(item => {
       const st = getCatStyle(item.c);
@@ -1823,7 +2065,7 @@
     });
   }
 
-  /* ==================== GALLERY VIEW: GROUPED BY CATEGORY + ACTUAL PHOTO COVER ==================== */
+  /* ==================== GALLERY VIEW ==================== */
   function renderGalleryView() {
     const wrap = document.getElementById('viewGallery');
     const photos = getFilteredTxByRange().filter(t => t.doc);
@@ -1904,7 +2146,7 @@
     document.getElementById('albumModal').classList.add('open');
   }
 
-  /* ==================== FORM MODAL & PILIHAN KATEGORI BER-BUDGET ==================== */
+  /* ==================== FORM MODAL & PILIHAN KATEGORI ==================== */
   function renderCategoryPills() {
     const grid = document.getElementById('catGrid');
     const targetSheetName = document.getElementById('fSheet').value;
@@ -2031,7 +2273,6 @@
     if (state.formType !== 'expense') return null;
 
     const normCat = String(catName || '').trim().toUpperCase();
-    // Pengecualian khusus kategori RELIGION
     if (normCat === 'RELIGION') return null;
 
     const sheetObj = state.sheets.find(s => s.name === sheetName);
@@ -2277,7 +2518,6 @@
   document.getElementById('searchInput').oninput = renderTxList;
   document.getElementById('catFilter').onchange = renderTxList;
   document.getElementById('btnRefresh').onclick = () => loadData(true);
-
 
   /* ==================== 4-DIGIT PIN LOCK SYSTEM ==================== */
   const pinState = {

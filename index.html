@@ -348,12 +348,12 @@
       font-weight: 600;
     }
 
-    /* BUDGET VIEW + MODERN AESTHETIC DONUT CHART */
+    /* BUDGET VIEW + DONUT CHART + COMPACT INTERACTIVE CHIPS */
     .exp-chart-card {
       background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
       border-radius: 22px;
-      padding: 18px 16px 16px;
-      margin-bottom: 14px;
+      padding: 16px 14px 14px;
+      margin-bottom: 12px;
       border: 1px solid #e6e9f2;
       box-shadow: 0 10px 28px rgba(24, 26, 37, 0.05);
     }
@@ -361,7 +361,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .exp-chart-title {
       font-size: 15px;
@@ -387,7 +387,7 @@
     .exp-donut-stage {
       display: flex;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .exp-donut-wrap {
       position: relative;
@@ -448,92 +448,66 @@
       background: #f3f4fa;
       color: var(--muted);
     }
-    .exp-legend {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+
+    /* COMPACT 2-COLUMN CHIP LEGEND */
+    .exp-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
     }
-    .exp-legend-item {
-      padding: 9px 11px;
-      border-radius: 14px;
-      background: #f8f9fd;
-      border: 1px solid #edf0f7;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .exp-legend-item:active { transform: scale(0.985); }
-    .exp-legend-item.active {
-      background: #fff;
-      border-color: var(--seg-color, var(--primary));
-      box-shadow: 0 4px 12px rgba(24, 26, 37, 0.07);
-    }
-    .exp-legend-top {
+    .exp-chip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .exp-legend-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: #f6f7fc;
+      border: 1px solid #e9ecf5;
+      cursor: pointer;
+      transition: all 0.15s ease;
       min-width: 0;
     }
-    .exp-leg-ico {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
+    .exp-chip:active { transform: scale(0.97); }
+    .exp-chip.active {
+      background: #fff;
+      border-color: var(--seg-color, var(--primary));
+      box-shadow: 0 3px 10px rgba(24, 26, 37, 0.08);
+    }
+    .exp-chip.dim { opacity: 0.52; }
+    .exp-chip-left {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 13px;
+      gap: 6px;
+      min-width: 0;
+    }
+    .exp-chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
       flex-shrink: 0;
     }
-    .exp-leg-name {
-      font-size: 12.5px;
+    .exp-chip-name {
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .exp-legend-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .exp-leg-amt {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .exp-leg-pct {
-      font-size: 11px;
+    .exp-chip-pct {
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
-      min-width: 42px;
-      text-align: center;
-    }
-    .exp-mini-track {
-      height: 5px;
-      background: #e9ecf5;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .exp-mini-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
+      flex-shrink: 0;
     }
 
     .budget-period-note {
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin: 4px 2px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -541,35 +515,77 @@
     .budget-card {
       background: #fff;
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
+      padding: 12px 13px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .budget-card:active { transform: scale(0.99); }
+    .budget-card.active {
+      border-color: var(--seg-color, var(--primary));
+      box-shadow: 0 6px 16px rgba(24, 26, 37, 0.07);
+    }
+    .budget-card.dim { opacity: 0.52; }
     .budget-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 7px;
     }
     .budget-cat {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 14px;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 13.5px;
+      min-width: 0;
+    }
+    .budget-cat-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .budget-share-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
     .budget-ico {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 16px;
+      flex-shrink: 0;
     }
-    .budget-nums { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 6px; }
+    .budget-left-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .budget-left-val {
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .budget-left-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .budget-nums {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
     .prog-track {
-      height: 8px;
+      height: 7px;
       background: #eef1f7;
       border-radius: 999px;
       overflow: hidden;
@@ -1988,8 +2004,8 @@
     });
   }
 
-  /* ==================== BUDGET VIEW + MODERN AESTHETIC DONUT CHART ==================== */
-  function buildExpenseChartHtml() {
+  /* ==================== BUDGET VIEW: DONUT CHART + COMPACT CHIPS + UNIFIED LIST ==================== */
+  function getExpenseBreakdown() {
     const list = getFilteredTxByRange();
     const incLabel = (state.cfg.incomeLabel || 'INCOME').toUpperCase();
     const savLabels = (state.cfg.savingLabels || ['SAVING']).map(x => x.toUpperCase());
@@ -2006,6 +2022,24 @@
       map.set(cat, (map.get(cat) || 0) + amt);
     });
 
+    const items = Array.from(map.entries())
+      .map(([cat, amt]) => ({
+        cat,
+        amt,
+        pct: totalExp > 0 ? (amt / totalExp) * 100 : 0,
+        style: getCatStyle(cat)
+      }))
+      .sort((a, b) => b.amt - a.amt);
+
+    const shareMap = new Map();
+    items.forEach(it => shareMap.set(it.cat.toLowerCase(), it));
+
+    return { items, totalExp, shareMap };
+  }
+
+  function buildExpenseChartHtml(breakdown) {
+    const { items, totalExp } = breakdown;
+
     if (totalExp <= 0) {
       return `
         <div class="exp-chart-card">
@@ -2021,15 +2055,6 @@
         </div>
       `;
     }
-
-    const items = Array.from(map.entries())
-      .map(([cat, amt]) => ({
-        cat,
-        amt,
-        pct: (amt / totalExp) * 100,
-        style: getCatStyle(cat)
-      }))
-      .sort((a, b) => b.amt - a.amt);
 
     const activeCat = items.some(it => it.cat === state.selectedChartCat) ? state.selectedChartCat : null;
     const activeItem = activeCat ? items.find(it => it.cat === activeCat) : null;
@@ -2061,24 +2086,17 @@
       ? `background:${activeItem.style.bg}; color:${activeItem.style.text};`
       : '';
 
-    const legend = items.map(it => {
+    const chips = items.map(it => {
       const pctStr = it.pct >= 10 ? Math.round(it.pct) + '%' : it.pct.toFixed(1).replace('.', ',') + '%';
       const isSelected = activeCat === it.cat;
+      const isDim = activeCat && !isSelected;
       return `
-        <div class="exp-legend-item${isSelected ? ' active' : ''}" data-chart-cat="${escapeHtml(it.cat)}" style="--seg-color:${it.style.accent};">
-          <div class="exp-legend-top">
-            <div class="exp-legend-left">
-              <span class="exp-leg-ico" style="background:${it.style.bg}; color:${it.style.text};">${it.style.icon}</span>
-              <span class="exp-leg-name">${escapeHtml(it.cat)}</span>
-            </div>
-            <div class="exp-legend-right">
-              <span class="exp-leg-amt">${rp(it.amt)}</span>
-              <span class="exp-leg-pct" style="background:${it.style.bg}; color:${it.style.text};">${pctStr}</span>
-            </div>
+        <div class="exp-chip${isSelected ? ' active' : ''}${isDim ? ' dim' : ''}" data-chart-cat="${escapeHtml(it.cat)}" style="--seg-color:${it.style.accent};">
+          <div class="exp-chip-left">
+            <span class="exp-chip-dot" style="background:${it.style.accent};"></span>
+            <span class="exp-chip-name">${escapeHtml(it.cat)}</span>
           </div>
-          <div class="exp-mini-track">
-            <div class="exp-mini-fill" style="width:${Math.max(2, it.pct)}%; background:${it.style.accent};"></div>
-          </div>
+          <span class="exp-chip-pct" style="background:${it.style.bg}; color:${it.style.text};">${pctStr}</span>
         </div>
       `;
     }).join('');
@@ -2088,7 +2106,7 @@
         <div class="exp-chart-header">
           <div>
             <div class="exp-chart-title">Persentase Pengeluaran</div>
-            <div class="exp-chart-sub">${activeItem ? 'Ketuk lagi untuk lihat total' : 'Ketuk kategori untuk fokus'}</div>
+            <div class="exp-chart-sub">${activeItem ? 'Ketuk lagi untuk reset fokus' : 'Ketuk chart atau kategori untuk fokus'}</div>
           </div>
           <span class="exp-chart-pill">${items.length} kategori</span>
         </div>
@@ -2105,7 +2123,7 @@
             </div>
           </div>
         </div>
-        <div class="exp-legend">${legend}</div>
+        <div class="exp-chip-grid">${chips}</div>
       </div>
     `;
   }
@@ -2115,15 +2133,17 @@
     const range = getActiveDateRange();
     const sheetObj = resolveSheetForRange(range);
     const sums = (sheetObj && sheetObj.sum) ? sheetObj.sum : [];
+    const breakdown = getExpenseBreakdown();
+    const activeCat = breakdown.items.some(it => it.cat === state.selectedChartCat) ? state.selectedChartCat : null;
 
-    let html = buildExpenseChartHtml();
+    let html = buildExpenseChartHtml(breakdown);
 
     if (!sums.length) {
       wrap.innerHTML = html + '<div class="empty">Ringkasan budget belum ditemukan pada periode sheet ini.</div>';
     } else {
       html += `<div class="budget-period-note">
-        <span>Periode Sheet: <b>${escapeHtml(sheetObj.name)}</b></span>
-        <span>Sisa Budget</span>
+        <span>Periode: <b>${escapeHtml(sheetObj.name)}</b></span>
+        <span>${activeCat ? 'Fokus: ' + escapeHtml(activeCat) : 'Ketuk untuk sorot'}</span>
       </div>`;
       wrap.innerHTML = html;
 
@@ -2135,31 +2155,46 @@
         const pct = plan > 0 ? Math.min(100, Math.round((used / plan) * 100)) : 0;
         const barColor = left !== null && left < 0 ? '#ef4444' : pct >= 85 ? '#f59e0b' : st.accent;
 
+        const shareInfo = breakdown.shareMap.get(String(item.c || '').trim().toLowerCase());
+        const sharePill = shareInfo
+          ? `<span class="budget-share-pill" style="background:${st.bg}; color:${st.text};">${shareInfo.pct >= 10 ? Math.round(shareInfo.pct) + '%' : shareInfo.pct.toFixed(1).replace('.', ',') + '%'}</span>`
+          : '';
+
+        const isSelected = activeCat && activeCat.toLowerCase() === String(item.c || '').trim().toLowerCase();
+        const isDim = activeCat && !isSelected;
+
         const card = document.createElement('div');
-        card.className = 'budget-card';
+        card.className = `budget-card${isSelected ? ' active' : ''}${isDim ? ' dim' : ''}`;
+        card.style.setProperty('--seg-color', st.accent);
+        if (shareInfo) card.setAttribute('data-chart-cat', shareInfo.cat);
+
         card.innerHTML = `
           <div class="budget-head">
             <div class="budget-cat">
               <div class="budget-ico" style="background:${st.bg}; color:${st.text};">${st.icon}</div>
-              <span>${escapeHtml(item.c)}</span>
+              <span class="budget-cat-name">${escapeHtml(item.c)}</span>
+              ${sharePill}
             </div>
-            <div style="font-size:13px; font-weight:800; color:${left !== null && left < 0 ? '#dc2626' : '#059669'};">
-              ${left !== null ? rp(left) : '-'}
+            <div class="budget-left-col">
+              <div class="budget-left-val" style="color:${left !== null && left < 0 ? '#dc2626' : '#059669'};">
+                ${left !== null ? rp(left) : '-'}
+              </div>
+              <div class="budget-left-lbl">Sisa</div>
             </div>
           </div>
           <div class="prog-track">
             <div class="prog-fill" style="width:${pct}%; background:${barColor};"></div>
           </div>
           <div class="budget-nums">
-            <span>Terpakai: <b>${rp(used)}</b></span>
-            <span>Budget: <b>${plan > 0 ? rp(plan) : '-'}</b></span>
+            <span>Terpakai <b>${rp(used)}</b></span>
+            <span>Budget <b>${plan > 0 ? rp(plan) : '-'}</b></span>
           </div>
         `;
         wrap.appendChild(card);
       });
     }
 
-    // Interaksi ketuk donut/legend untuk fokus kategori
+    // Interaksi ketuk donut / chip / kartu budget untuk fokus kategori
     wrap.querySelectorAll('[data-chart-cat]').forEach(el => {
       el.addEventListener('click', () => {
         const clicked = el.getAttribute('data-chart-cat');
